@@ -1,0 +1,275 @@
+/* Subconjunto de Bootstrap usado por Ahelix. */
+
+/* Evita márgenes del navegador y hace que la interfaz ocupe toda la ventana. */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+/* Hace que el ancho y el alto incluyan el borde y el relleno. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Contenedores: ocupan todo el ancho disponible. */
+.container-fluid {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: .75rem;
+}
+
+/* Rejilla: coloca sus hijos en filas flexibles. */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: -.75rem;
+}
+
+/* Cada hijo de una fila empieza ocupando todo el ancho disponible. */
+.row>* {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: .75rem;
+}
+
+/* Columnas usadas por los paneles y por los elementos creados en JavaScript. */
+.col {
+    flex: 1 0 0%;
+}
+
+.col-5 {
+    flex: 0 0 auto;
+    width: 41.666667%;
+}
+
+.col-6 {
+    flex: 0 0 auto;
+    width: 50%;
+}
+
+/* Elimina el espacio horizontal de una fila. */
+.g-0 {
+    margin-inline: 0;
+}
+
+.g-0>* {
+    padding-inline: 0;
+}
+
+/* Coloca elementos en horizontal y los centra verticalmente. */
+.hstack {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+}
+
+/* Base común de los botones de Ahelix. Sus colores los define styles.css. */
+.btn {
+    --bs-btn-color: inherit;
+    --bs-btn-bg: transparent;
+    --bs-btn-border-width: 1px;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--bs-btn-color);
+    --bs-btn-hover-bg: var(--bs-btn-bg);
+    --bs-btn-hover-border-color: var(--bs-btn-border-color);
+    --bs-btn-disabled-opacity: .65;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--bs-btn-color);
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+    background-color: var(--bs-btn-bg);
+    transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out;
+}
+
+/* Estados visuales comunes de los botones. */
+.btn:hover {
+    color: var(--bs-btn-hover-color);
+    background-color: var(--bs-btn-hover-bg);
+    border-color: var(--bs-btn-hover-border-color);
+}
+
+.btn:disabled {
+    color: var(--bs-btn-disabled-color, var(--bs-btn-color));
+    pointer-events: none;
+    background-color: var(--bs-btn-disabled-bg, var(--bs-btn-bg));
+    border-color: var(--bs-btn-disabled-border-color, var(--bs-btn-border-color));
+    opacity: var(--bs-btn-disabled-opacity);
+}
+
+/* Casillas que aparecen junto a cada categoría. */
+.form-check-input {
+    appearance: none;
+    background-color: transparent;
+    border: 1px solid currentColor;
+}
+
+.form-check-input[type="checkbox"] {
+    border-radius: .25em;
+}
+
+/* Barra que representa el espacio ocupado de cada unidad. */
+.progress {
+    display: flex;
+    overflow: hidden;
+    border-radius: .375rem;
+}
+
+/* Utilidades de visualización y posición. */
+.d-block {
+    display: block !important;
+}
+
+.d-grid {
+    display: grid !important;
+}
+
+.d-flex {
+    display: flex !important;
+}
+
+.d-none {
+    display: none !important;
+}
+
+.position-relative {
+    position: relative !important;
+}
+
+.position-absolute {
+    position: absolute !important;
+}
+
+.top-0 {
+    top: 0 !important;
+}
+
+.start-0 {
+    left: 0 !important;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+.h-100 {
+    height: 100% !important;
+}
+
+/* Utilidades de flexbox, separación y alineación. */
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+.justify-content-between {
+    justify-content: space-between !important;
+}
+
+.align-items-center {
+    align-items: center !important;
+}
+
+.gap-2 {
+    gap: .5rem !important;
+}
+
+.gap-3 {
+    gap: 1rem !important;
+}
+
+/* Utilidades de márgenes y relleno. */
+.mt-0 {
+    margin-top: 0 !important;
+}
+
+.mt-auto {
+    margin-top: auto !important;
+}
+
+.my-3 {
+    margin-block: 1rem !important;
+}
+
+.mb-0 {
+    margin-bottom: 0 !important;
+}
+
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.ms-3 {
+    margin-left: 1rem !important;
+}
+
+.px-0 {
+    padding-inline: 0 !important;
+}
+
+/* Utilidades de texto y listas. */
+.fw-semibold {
+    font-weight: 600 !important;
+}
+
+.fw-bold {
+    font-weight: 700 !important;
+}
+
+.text-end {
+    text-align: right !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.text-decoration-none {
+    text-decoration: none !important;
+}
+
+.list-unstyled {
+    padding-left: 0;
+    list-style: none;
+}
+
+/* Ajustes responsive para columnas y barra lateral. */
+@media (min-width: 576px) {
+    .col-sm-3 {
+        flex: 0 0 auto;
+        width: 25%;
+    }
+
+    .col-sm-4 {
+        flex: 0 0 auto;
+        width: 33.333333%;
+    }
+}
+
+@media (min-width: 768px) {
+    .col-md {
+        flex: 1 0 0%;
+    }
+
+    .d-md-flex {
+        display: flex !important;
+    }
+
+    .flex-md-column {
+        flex-direction: column !important;
+    }
+
+    .ms-md-4 {
+        margin-left: 1.5rem !important;
+    }
+}

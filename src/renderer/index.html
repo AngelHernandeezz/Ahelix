@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self';">
+    <title>Ahelix</title>
+    <link rel="icon" href="images/ahelix.ico">
+    <link rel="stylesheet" href="vendor/bootstrap.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="diskView.js" defer></script>
+</head>
+
+<body>
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+
+            <aside class="lateral d-flex flex-md-column justify-content-between">
+                <div class="identidad hstack fw-bold">
+                    <img src="images/ahelix.png" width="36" alt="">Ahelix
+                </div>
+
+                <a class="destino hstack text-decoration-none" href="#limpieza" aria-current="page">
+                    <img class="icono" src="images/discoActivo.png" alt="">Optimizador de espacio
+                </a>
+
+                <div class="ultima-lectura mt-auto d-none d-md-flex align-items-center">
+                    <img class="icono" src="images/reloj.png" alt="">
+                    <div>Último análisis<time class="d-block" id="hora">Sin analizar</time></div>
+                </div>
+            </aside>
+
+            <div class="col-md contenido">
+                <main id="limpieza" class="container-fluid px-0 d-grid">
+                    <header class="portada panel position-relative hstack">
+                        <img id="atardecer" class="position-absolute top-0 start-0 w-100 h-100"
+                            src="images/atardecer.png" alt="" aria-hidden="true">
+
+                        <div class="introduccion">
+                            <h1>Limpieza de disco</h1>
+
+                            <p id="estado" role="status" aria-busy="true">Consultando la unidad de Windows</p>
+
+                            <button id="analizar" class="btn accion" disabled>
+                                <img class="icono scan" src="images/scan.png" alt="">Analizar equipo
+                            </button>
+                        </div>
+                    </header>
+
+                    <section class="panel capacidad" aria-labelledby="nombreUnidad">
+                        <div class="hstack justify-content-between flex-wrap gap-2">
+                            <h2 id="nombreUnidad">Tu equipo · Unidad de Windows</h2>
+                            <span id="ocupacion"></span>
+                        </div>
+
+                        <div class="progress my-3" id="barra" aria-hidden="true">
+                            <span class="progress-bar" data-color="cache" hidden></span>
+                            <span class="progress-bar" data-color="temporal" hidden></span>
+                            <span class="progress-bar" data-color="usado" hidden></span>
+                            <span class="progress-bar" data-color="libre" hidden></span>
+                        </div>
+                        <ul id="leyenda" class="row g-0 list-unstyled mb-0">
+                            <li class="col-6 col-sm-3" data-color="cache">Caché<strong>—</strong></li>
+                            <li class="col-6 col-sm-3" data-color="temporal">Temporales<strong>—</strong></li>
+                            <li class="col-6 col-sm-3" data-color="usado">Ocupado<strong>—</strong></li>
+                            <li class="col-6 col-sm-3" data-color="libre">Libre<strong>—</strong></li>
+                        </ul>
+                    </section>
+
+                    <section class="panel" aria-labelledby="titulo">
+                        <div class="hstack justify-content-between bloque gap-2">
+                            <h2 id="titulo">Archivos residuales</h2>
+                            <button id="todo" class="btn secundaria" disabled>Seleccionar todo</button>
+                        </div>
+
+                        <label id="cache" class="categoria row g-0 align-items-center" data-color="cache">
+                            <span class="col hstack gap-3 fw-semibold">
+                                <img class="icono" src="images/cache.png" alt="">Caché
+                            </span>
+                            <span class="col-5 col-sm-4 text-end peso">—</span>
+                            <input class="form-check-input mt-0 ms-3 ms-md-4" type="checkbox" disabled>
+                        </label>
+
+                        <label id="temporal" class="categoria row g-0 align-items-center" data-color="temporal">
+                            <span class="col hstack gap-3 fw-semibold">
+                                <img class="icono" src="images/temporal.png" alt="">Temporales
+                            </span>
+                            <span class="col-5 col-sm-4 text-end peso">—</span>
+                            <input class="form-check-input mt-0 ms-3 ms-md-4" type="checkbox" disabled>
+                        </label>
+
+                        <footer class="hstack justify-content-between bloque gap-2">
+                            <span id="seleccion" aria-live="polite"></span>
+                            <button id="limpiar" class="btn accion" disabled>
+                                <img class="icono papelera" src="images/papelera.png" alt="">Limpiar selección
+                            </button>
+                        </footer>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <dialog id="informe" class="text-center" aria-labelledby="mensaje">
+        <form method="dialog">
+            <h2 id="mensaje" class="mb-3"></h2>
+            <button class="btn accion" autofocus>Cerrar</button>
+        </form>
+    </dialog>
+</body>
+
+</html>

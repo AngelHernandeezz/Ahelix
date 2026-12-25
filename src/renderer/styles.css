@@ -1,0 +1,570 @@
+/* Colores compartidos por el panel principal, el menú y la selección. */
+:root {
+    --cabecera: env(titlebar-area-height, 32px);
+    --fondo: #121117;
+    --panel: #1d1b25;
+    --linea: #35323f;
+    --texto: #f7f4f6;
+    --suave: #b6b0c1;
+    --acento: #ff9a86;
+    --activo: #39262e;
+    --margen: clamp(18px, 2.2vw, 36px);
+}
+
+/* Aspecto de las barras de desplazamiento cuando un elemento permite scroll. */
+html {
+    scrollbar-color: #51495e var(--fondo);
+    scrollbar-width: thin;
+}
+
+/* Tipografía y fondo general. Los números tienen igual anchura para estabilizar las cifras. */
+body {
+    background: var(--fondo);
+    color: var(--texto);
+    font: 400 15px/1.45 "Segoe UI Variable", "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Estilo compartido de los títulos y tamaño de los encabezados de sección. */
+h1,
+h2 {
+    margin: 0;
+    font-weight: 650;
+    letter-spacing: -.025em;
+}
+
+h2 {
+    font-size: 1.15rem;
+}
+
+/* La zona libre de la cabecera permite arrastrar y maximizar la ventana.
+   Electron reserva el extremo derecho para los botones nativos de Windows. */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: env(titlebar-area-width, 100%);
+    height: var(--cabecera);
+    -webkit-app-region: drag;
+    z-index: 1;
+}
+
+/* Resalta el botón enfocado al navegar con el teclado. */
+button:focus-visible {
+    outline: 2px solid #ffbea7;
+    outline-offset: 2px;
+}
+
+/* Tamaño común de los iconos; flex: none evita que se compriman dentro de una fila. */
+.icono {
+    width: 20px;
+    height: auto;
+    flex: none;
+}
+
+/* Iconos de los botones mientras Windows trabaja. */
+:disabled .scan {
+    content: url("images/scanEspera.png");
+}
+
+:disabled .papelera {
+    content: url("images/papeleraEspera.png");
+}
+
+/* Centra el icono y el texto y define las medidas comunes de los botones Bootstrap. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    padding: .48rem .9rem;
+    border-radius: 5px;
+    font-size: .865rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Botones principales: las variables Bootstrap definen los colores normal, hover y desactivado. */
+.accion {
+    padding: .62rem 1.14rem;
+    --bs-btn-bg: var(--acento);
+    --bs-btn-color: #27141d;
+    --bs-btn-hover-bg: #ffb59d;
+    --bs-btn-hover-color: #25101a;
+    --bs-btn-disabled-bg: #3a3541;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-disabled-color: #bbb4c3;
+    --bs-btn-disabled-opacity: 1;
+}
+
+/* Variante discreta para acciones secundarias, como seleccionar todas las categorías. */
+.secundaria {
+    --bs-btn-bg: #272531;
+    --bs-btn-color: #f6f1f8;
+    --bs-btn-border-color: #46424f;
+    --bs-btn-hover-bg: #35313d;
+    --bs-btn-hover-color: white;
+    --bs-btn-hover-border-color: #726978;
+    --bs-btn-disabled-color: #bfb9c9;
+    --bs-btn-disabled-border-color: #45424e;
+}
+
+
+/* Menú lateral: ocupa la altura de la ventana y adapta su ancho entre 205 y 272 píxeles. */
+.lateral {
+    height: 100dvh;
+    width: clamp(205px, 18vw, 272px);
+    padding: calc(var(--cabecera) + 10px) 16px 22px;
+    background: #18171f;
+    border-right: 1px solid var(--linea);
+}
+
+/* Separación y tipografía del logotipo y el nombre de Ahelix. */
+.identidad {
+    gap: 11px;
+    margin: 0 12px 42px;
+    font-size: 1.55rem;
+    letter-spacing: -.045em;
+}
+
+/* Enlace de navegación del menú, con una marca de color en su borde interior izquierdo. */
+.destino {
+    padding: 13px 10px;
+    gap: 9px;
+    font-size: .9rem;
+    font-weight: 550;
+    border-radius: 6px;
+    box-shadow: inset 3px 0 var(--acento);
+}
+
+/* Destaca la sección abierta en el menú lateral. */
+.destino[aria-current] {
+    background: var(--activo);
+    color: #ffad9a;
+}
+
+/* Bloque de fecha del último análisis, separado del menú por una línea. */
+.ultima-lectura {
+    gap: 13px;
+    color: var(--suave);
+    font-size: .8rem;
+    border-top: 1px solid var(--linea);
+    padding: 20px 10px 0;
+}
+
+/* Destaca la fecha y la separa de su etiqueta. */
+.ultima-lectura time {
+    margin-top: 3px;
+    color: var(--texto);
+    font-size: .875rem;
+}
+
+/* Permite que la columna principal se reduzca aunque contenga textos largos. */
+.contenido {
+    min-width: 0;
+}
+
+/* Distribuye portada, almacenamiento y categorías en tres filas.
+   clamp limita las medidas adaptables; min limita el ancho a 1260 píxeles. */
+main.container-fluid {
+    width: min(94%, 1260px);
+    height: 100dvh;
+    grid-template-rows: minmax(155px, 1.3fr) auto auto;
+    gap: clamp(14px, 2vh, 26px);
+    padding-block: clamp(20px, 3.3vh, 44px);
+}
+
+/* Fondo, borde y esquinas comunes de los paneles; recorta lo que sobresalga. */
+.panel {
+    border: 1px solid var(--linea);
+    background: var(--panel);
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+/* Encabezado con imagen. isolation mantiene sus capas de fondo dentro de este panel. */
+.portada {
+    isolation: isolate;
+    min-height: 0;
+    padding: 0 var(--margen);
+    background: #231f2f;
+    border-color: #473544;
+}
+
+/* Rellena la portada con la imagen sin deformarla; recorta los bordes si hace falta. */
+#atardecer {
+    z-index: -2;
+    object-fit: cover;
+}
+
+/* Oscurece la parte izquierda de la imagen para que el texto se lea con claridad. */
+.portada::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #211d2c 4%, #241d30f7 23%, #251e31b8 40%, transparent 68%);
+}
+
+/* El título principal crece con el ancho de la ventana dentro de estos límites. */
+h1 {
+    font-size: clamp(1.85rem, 2.7vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -.035em;
+}
+
+/* Reserva el ancho del texto y permite adaptar sus hijos mediante @container. */
+.introduccion {
+    width: 59%;
+    container-type: inline-size;
+}
+
+/* Mensaje del análisis: reserva una línea y permite partir textos largos. */
+#estado {
+    margin: 6px 0 15px;
+    line-height: 1.65em;
+    min-height: 1lh;
+    color: #e6dce9;
+    overflow-wrap: anywhere;
+}
+
+/* Colores específicos del botón Analizar en reposo, hover y durante una operación. */
+#analizar {
+    background: #ffac92;
+    transition: none;
+}
+
+#analizar:hover:enabled {
+    background: #ffc0a7;
+}
+
+#analizar:disabled {
+    background: #52404e;
+    color: #ded3db;
+}
+
+
+/* Destaca la cantidad recuperable y mantiene la cifra con su unidad en una sola línea. */
+#estado strong {
+    line-height: 1;
+    color: #ffb698;
+    font-size: 1.12em;
+    white-space: nowrap;
+}
+
+
+/* Añade puntos animados mientras se trabaja, sin desplazar el contenido de alrededor. */
+#estado[aria-busy=true]::after {
+    content: "...";
+    position: absolute;
+    animation: puntos 1.2s steps(3, end) infinite;
+}
+
+/* Revela progresivamente los tres puntos mediante un recorte. */
+@keyframes puntos {
+    from {
+        clip-path: inset(0 66% 0 0);
+    }
+
+    to {
+        clip-path: inset(0 -34% 0 0);
+    }
+}
+
+/* Respeta la preferencia del usuario de reducir las animaciones. */
+@media (prefers-reduced-motion: reduce) {
+    #estado::after {
+        animation: none !important;
+    }
+}
+
+/* Si el bloque de introducción es estrecho, reserva dos líneas para el mensaje. */
+@container (width < 490px) {
+    #estado {
+        min-height: round(up, 2lh, 1px);
+    }
+}
+
+
+/* Cada categoría comparte su color entre la barra, la leyenda y los iconos. */
+[data-color="cache"] {
+    --color: #ff696d;
+}
+
+[data-color="temporal"] {
+    --color: #ffb451;
+}
+
+[data-color="usado"] {
+    --color: #a594ed;
+}
+
+[data-color="libre"] {
+    --color: #4a4659;
+}
+
+/* Espaciado interior común de los paneles de datos y de las filas de categorías. */
+.capacidad,
+.bloque,
+.categoria {
+    padding: clamp(12px, 2.2vh, 26px) var(--margen);
+}
+
+/* Tamaño y color de los textos secundarios con cantidades y selección. */
+#ocupacion,
+#leyenda,
+#seleccion {
+    font-size: .88rem;
+    color: var(--suave);
+}
+
+/* Altura y fondo de la barra de almacenamiento. */
+.progress {
+    height: 16px;
+    background: #353142;
+}
+
+/* Aplica el color de cada tramo y le da al menos un píxel de ancho cuando existe. */
+.progress-bar {
+    background: var(--color);
+    min-width: 1px;
+}
+
+/* Dibuja el cuadrado de color que identifica cada entrada de la leyenda. */
+#leyenda li::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 7px;
+    border-radius: 3px;
+    background: var(--color);
+}
+
+/* Destaca las cifras de la leyenda y las separa de sus nombres. */
+#leyenda strong {
+    color: var(--texto);
+    font-weight: 550;
+    margin-left: .5em;
+}
+
+/* Separa las categorías y el pie de acciones mediante un borde superior. */
+footer,
+.categoria {
+    border-top: 1px solid var(--linea);
+}
+
+/* Fondo del pie donde aparecen la selección y el botón Limpiar. */
+footer {
+    background: #23202c;
+}
+
+/* Altura de cada categoría y cursor que indica que puede seleccionarse. */
+.categoria {
+    cursor: pointer;
+    min-height: clamp(62px, 9.5vh, 108px);
+}
+
+/* :has comprueba la casilla interior para distinguir filas habilitadas y desactivadas. */
+.categoria:has(:enabled):hover {
+    background: #25222e;
+}
+
+.categoria:has(:disabled) {
+    color: var(--suave);
+    cursor: default;
+}
+
+/* Presenta cada icono sobre un fondo suave derivado del color de su categoría. */
+.categoria .icono {
+    width: 40px;
+    padding: 9px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--color) 12%, transparent);
+}
+
+/* Tamaño y borde de las casillas de selección. */
+.form-check-input {
+    cursor: inherit;
+    width: 19px;
+    height: 19px;
+    border-color: #817887;
+}
+
+/* Destaca la casilla de cada categoría seleccionada. */
+.form-check-input:checked {
+    background-color: #ce5361;
+    border-color: var(--acento);
+}
+
+/* Ventana de resultado, limitada al 90 % del ancho cuando la pantalla es estrecha. */
+dialog {
+    width: min(400px, 90vw);
+    padding: 28px;
+    background: var(--panel);
+    color: var(--texto);
+    border: 1px solid #554b60;
+    border-radius: 10px;
+}
+
+/* Oscurece y desenfoca la interfaz detrás de la ventana modal. */
+dialog::backdrop {
+    background: #09070ed4;
+    backdrop-filter: blur(4px);
+}
+
+/* Mantiene un ancho cómodo para el botón Cerrar. */
+dialog button {
+    min-width: 110px;
+}
+
+
+/* En ventanas medianas, pone las cifras bajo la leyenda y amplía el texto de portada. */
+@media (max-width: 1150px) {
+    #leyenda strong {
+        display: block;
+        margin-left: 17px;
+    }
+
+    .introduccion {
+        width: 77%;
+    }
+}
+
+/* En ventanas estrechas, convierte el menú lateral en una barra superior de 54 píxeles. */
+@media (max-width: 767px) {
+    .lateral {
+        width: 100%;
+        height: calc(var(--cabecera) + 54px);
+        padding: calc(var(--cabecera) + 5px) 3% 5px;
+    }
+
+    .identidad {
+        font-size: 1.15rem;
+        margin: 0;
+    }
+
+    .destino {
+        padding: 7px;
+    }
+
+    main.container-fluid {
+        height: calc(100dvh - var(--cabecera) - 54px);
+    }
+}
+
+/* Reduce espacios y tipografía cuando falta altura o anchura. */
+@media (max-height: 800px),
+(max-width: 960px) {
+    main.container-fluid {
+        gap: 1.5vh;
+        padding-block: 1.8vh;
+        grid-template-rows: minmax(138px, 1fr) auto auto;
+    }
+
+    .capacidad,
+    .bloque,
+    .categoria {
+        padding-block: 1.4vh;
+    }
+
+    .categoria {
+        min-height: 8vh;
+    }
+
+    .btn {
+        padding: .36rem .7rem;
+        font-size: .81rem;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+    }
+
+    h2 {
+        font-size: 1rem;
+    }
+
+    #estado {
+        font-size: .86rem;
+        margin: 3px 0 8px;
+    }
+
+    .progress {
+        height: 11px;
+        margin-block: 1.4vh !important;
+    }
+
+    #ocupacion,
+    #leyenda,
+    #seleccion {
+        font-size: .8rem;
+    }
+}
+
+/* Versión más compacta para ventanas especialmente pequeñas o bajas. */
+@media (max-width: 575px),
+(max-height: 600px) {
+    :root {
+        --margen: 12px;
+    }
+
+    .introduccion {
+        width: 92%;
+    }
+
+    main.container-fluid {
+        gap: 6px;
+        padding-block: 6px;
+    }
+
+    .capacidad,
+    .bloque,
+    .categoria {
+        padding-block: 6px;
+    }
+
+    .categoria .icono {
+        width: 32px;
+        padding: 6px;
+    }
+
+    .btn,
+    #leyenda,
+    #seleccion {
+        font-size: .74rem;
+    }
+
+    h1 {
+        font-size: 1.35rem;
+    }
+
+    h2 {
+        font-size: .9rem;
+    }
+}
+
+/* En el ancho mínimo, oculta iconos secundarios y permite repartir las acciones en varias líneas. */
+@media (max-width: 575px) {
+    #leyenda strong {
+        display: inline;
+        margin-left: 5px;
+    }
+
+    .categoria img {
+        display: none;
+    }
+
+    .bloque {
+        flex-wrap: wrap;
+    }
+}
+
+/* En escritorio, la portada empieza debajo de los controles de ventana.
+   En ventanas estrechas, la propia barra de navegación reserva ese espacio. */
+@media (min-width: 768px) {
+    main.container-fluid {
+        padding-top: calc(var(--cabecera) + 8px);
+    }
+}
