@@ -9,8 +9,6 @@ Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grad
 
 La aplicación funciona en español. La interfaz se ejecuta en Electron y las consultas se realizan en el equipo mediante PHP y las interfaces nativas de Windows.
 
-![Ahelix tras analizar la unidad de Windows, con la barra de almacenamiento y la selección de caché y temporales](docs/ahelix.png)
-
 [Uso](#uso) · [Qué incluye el análisis](#qué-incluye-el-análisis) · [Arquitectura](#arquitectura) · [Desarrollo](#desarrollo) · [Distribución](#distribución) · [Pruebas](#pruebas) · [Solución de problemas](#solución-de-problemas)
 
 ## Uso
@@ -201,7 +199,6 @@ Los comandos de esta guía se ejecutan en PowerShell desde la raíz del proyecto
 ```text
 Ahelix/
 ├── README.md
-├── docs/ahelix.png                 Captura de la interfaz
 ├── electron/
 │   ├── package.json
 │   ├── node_modules/               Dependencias instaladas con npm
