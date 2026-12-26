@@ -1,0 +1,10 @@
+Abrir Ahelix en modo de desarrollo
+
+Copia estas tres líneas en PowerShell y pulsa Intro.
+
+Set-Location 'D:\Ahelix\electron'
+$env:Path = "D:\Ahelix\tools\node;$env:Path"
+npm.cmd start
+
+Se abre la aplicación con el código fuente actual. Para probar el análisis,
+pulsa «Analizar equipo». Si confirmas una limpieza, se borrarán datos reales.

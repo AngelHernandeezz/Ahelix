@@ -1,10 +1,15 @@
-# Ahelix
+# Ahelix — Limpieza de disco para Windows
 
-**Limpieza de la unidad de Windows · Versión 0.1.0 · Windows x64**
+![Versión 0.1.0](https://img.shields.io/badge/versión-0.1.0-ff9a86)
+![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
+![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron)
+![PHP 8.6](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php)
 
 Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grado (TFG). Permite consultar la capacidad de la unidad donde está instalado Windows, estimar cuánto espacio ocupan determinadas cachés y archivos temporales y pedir a Windows que elimine las categorías elegidas.
 
 La aplicación funciona en español. La interfaz se ejecuta en Electron y las consultas se realizan en el equipo mediante PHP y las interfaces nativas de Windows.
+
+![Ahelix tras analizar la unidad de Windows, con la barra de almacenamiento y la selección de caché y temporales](docs/ahelix.png)
 
 [Uso](#uso) · [Qué incluye el análisis](#qué-incluye-el-análisis) · [Arquitectura](#arquitectura) · [Desarrollo](#desarrollo) · [Distribución](#distribución) · [Pruebas](#pruebas) · [Solución de problemas](#solución-de-problemas)
 
@@ -12,7 +17,7 @@ La aplicación funciona en español. La interfaz se ejecuta en Electron y las co
 
 ### Ejecutar la versión portátil
 
-1. En **Releases** del repositorio, busca la versión `0.1.0` cuando esté publicada. Si tienes una compilación local, encontrarás el mismo archivo en `dist`.
+1. Abre [Releases](https://github.com/AngelHernandeezz/Ahelix/releases) y busca la versión `v0.1.0`. Si tienes una compilación local, encontrarás el ejecutable en `dist`.
 2. Guarda `Ahelix-0.1.0-win-x64.exe` en una carpeta con permiso de ejecución. Es el único archivo que tienes que entregar a otra persona.
 3. Ábrelo con doble clic. Durante unos segundos el lanzador prepara Electron, PHP y la interfaz en una carpeta temporal del usuario.
 4. Al cerrar la ventana, el lanzador espera a que termine Electron y retira esa carpeta. La fecha del último análisis queda guardada en el perfil local.
@@ -178,6 +183,8 @@ El inicio, la limpieza y los análisis fallidos conservan el valor previo. Los r
 
 ## Desarrollo
 
+Para trabajar con las dependencias incluidas, extrae `Ahelix-0.1.0-Development.zip` y abre la carpeta que contiene `electron` y `tools`. Puedes pasar directamente a [Abrir la aplicación en desarrollo](#abrir-la-aplicación-en-desarrollo). Si has clonado el repositorio o descargado el código fuente de GitHub, sigue los pasos de preparación que aparecen a continuación.
+
 ### Entorno usado para la versión 0.1.0
 
 | Herramienta | Versión o configuración |
@@ -194,6 +201,7 @@ Los comandos de esta guía se ejecutan en PowerShell desde la raíz del proyecto
 ```text
 Ahelix/
 ├── README.md
+├── docs/ahelix.png                 Captura de la interfaz
 ├── electron/
 │   ├── package.json
 │   ├── node_modules/               Dependencias instaladas con npm
