@@ -6,13 +6,11 @@ node_modules/
 /Ahelix*.exe
 /Ahelix*.zip
 
-# Herramientas locales. Los scripts de desarrollo sí se incluyen.
+# Herramientas locales de desarrollo.
 /tools/node/
 /tools/php/
 /tools/cache/
-/tools/development/nsis/
-/tools/development/rcedit/
-/tools/development/.npm-cache/
+/tools/development/
 
 # Configuración local y registros.
 .env
