@@ -1,13 +1,20 @@
 # Ahelix — Limpieza de disco para Windows
 
-![Versión 0.1.0](https://img.shields.io/badge/versión-0.1.0-ff9a86)
+![Versión 0.2.0](https://img.shields.io/badge/versión-0.2.0-ff9a86)
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron)
 ![PHP 8.6](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php)
 
 Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grado (TFG). Analiza la caché y los archivos temporales que Windows reconoce en las unidades del equipo. También muestra cuánto ocupa la Papelera de reciclaje y permite vaciarla.
 
-> Esta guía describe la rama `main`. El [ejecutable publicado v0.1.0](https://github.com/AngelHernandeezz/Ahelix/releases/tag/v0.1.0) solo analiza caché y temporales de la unidad de Windows. Para probar los cambios actuales, consulta [Desarrollo](#desarrollo).
+## Descargas de Ahelix
+
+| Edición | Descarga | Contenido |
+| --- | --- | --- |
+| Ejecutable | [Windows x64 · EXE](https://github.com/AngelHernandeezz/Ahelix/releases/download/Ahelix-Executable/Ahelix-win-x64.exe) | Aplicación portátil con Electron y PHP. |
+| Desarrollo | [Entorno completo · ZIP](https://github.com/AngelHernandeezz/Ahelix/releases/download/Ahelix-Development/Ahelix-Development.zip) | Código, dependencias, Node.js, PHP y herramientas de empaquetado. |
+
+Las publicaciones **Ahelix - Executable** y **Ahelix - Development** mantienen enlaces fijos. Consulta la versión en las notas de cada publicación. Para ejecutar la aplicación directamente, descarga el EXE. Para modificarla o generar tu propio ejecutable, extrae el ZIP de desarrollo.
 
 La aplicación funciona en español. La interfaz se ejecuta en Electron y las consultas se realizan en el equipo mediante PHP y las interfaces nativas de Windows.
 
@@ -17,8 +24,8 @@ La aplicación funciona en español. La interfaz se ejecuta en Electron y las co
 
 ### Ejecutar la versión portátil
 
-1. Abre [Releases](https://github.com/AngelHernandeezz/Ahelix/releases) y busca la versión `v0.1.0`. Si tienes una compilación local, encontrarás el ejecutable en `dist`.
-2. Guarda `Ahelix-0.1.0-win-x64.exe` en una carpeta con permiso de ejecución. Es el único archivo que tienes que entregar a otra persona.
+1. Abre [Releases](https://github.com/AngelHernandeezz/Ahelix/releases) y busca la etiqueta `Ahelix-Executable`. Si tienes una compilación local, encontrarás el ejecutable en `dist`.
+2. Guarda `Ahelix-win-x64.exe` en una carpeta con permiso de ejecución. Es el único archivo que tienes que entregar a otra persona.
 3. Ábrelo con doble clic. Durante unos segundos el lanzador prepara Electron, PHP y la interfaz en una carpeta temporal del usuario.
 4. Al cerrar la ventana, el lanzador espera a que termine Electron y retira esa carpeta. La fecha del último análisis queda guardada en el perfil local.
 
@@ -27,7 +34,7 @@ Se necesita Windows de 64 bits, permiso para escribir y ejecutar en la carpeta t
 La compilación del TFG se distribuye sin firma digital. Windows puede mostrar un aviso de editor desconocido. Comprueba el origen del archivo y, si quien lo distribuye facilita un SHA-256, compáralo con el que obtienes mediante PowerShell.
 
 ```powershell
-Get-FileHash -LiteralPath '.\Ahelix-0.1.0-win-x64.exe' -Algorithm SHA256
+Get-FileHash -LiteralPath '.\Ahelix-win-x64.exe' -Algorithm SHA256
 ```
 
 ### Analizar y limpiar
@@ -172,9 +179,9 @@ El inicio, la limpieza y los análisis fallidos conservan el valor previo. Los r
 
 ## Desarrollo
 
-Para trabajar con la versión publicada y sus dependencias, extrae `Ahelix-0.1.0-Development.zip` y abre la carpeta que contiene `electron` y `tools`. Puedes pasar directamente a [Abrir la aplicación en desarrollo](#abrir-la-aplicación-en-desarrollo). Si has clonado el repositorio o descargado el código fuente de GitHub, sigue los pasos de preparación que aparecen a continuación.
+Para trabajar con la versión publicada y sus dependencias, extrae `Ahelix-Development.zip` y abre la carpeta que contiene `electron` y `tools`. Puedes pasar directamente a [Abrir la aplicación en desarrollo](#abrir-la-aplicación-en-desarrollo). Si has clonado el repositorio o descargado el código fuente de GitHub, sigue los pasos de preparación que aparecen a continuación.
 
-### Entorno usado para la versión 0.1.0
+### Entorno usado para la versión 0.2.0
 
 | Herramienta | Versión o configuración |
 | --- | --- |
@@ -268,7 +275,7 @@ Set-Location 'D:\Ahelix'
 .\tools\development\packageAhelix.ps1
 ```
 
-El resultado de esta versión es `dist\Ahelix-0.1.0-win-x64.exe`. El script toma la versión de [electron/package.json](electron/package.json). Al preparar otra entrega, actualiza el campo `version` con tres números separados por puntos y vuelve a ejecutar el comando. La compilación reemplaza el ejecutable de igual versión cuando finaliza correctamente.
+El resultado de esta versión es `dist\Ahelix-0.2.0-win-x64.exe`. El script toma la versión de [electron/package.json](electron/package.json). Al preparar otra entrega, actualiza el campo `version` con tres números separados por puntos y vuelve a ejecutar el comando. La compilación reemplaza el ejecutable de igual versión cuando finaliza correctamente.
 
 ### Qué hacen rcedit y NSIS
 
@@ -293,8 +300,8 @@ El archivo único facilita la distribución y requiere extracción temporal en c
 ### Publicar una entrega en GitHub
 
 - Versiona el código fuente, las imágenes y la documentación. Evita subir `node_modules`, los entornos locales, las cachés y `dist` como código fuente.
-- Comprueba que la etiqueta de la entrega coincide con la versión del proyecto, por ejemplo `v0.1.0`.
-- Crea una publicación en **GitHub Releases** y adjunta el archivo `.exe` como recurso descargable. El ZIP de código fuente que genera GitHub tiene otra finalidad.
+- Comprueba que la versión del ejecutable y del ZIP coincide con `electron/package.json`. Actualiza ambas etiquetas al mismo commit y anota la versión en las dos publicaciones.
+- Publica el ejecutable en `Ahelix-Executable` y el ZIP completo en `Ahelix-Development`. Los archivos de código fuente que genera GitHub omiten las dependencias locales.
 - Incluye los requisitos, las limitaciones conocidas y el SHA-256 calculado sobre el ejecutable que realmente publiques. Una nueva compilación puede producir un hash distinto.
 
 ## Pruebas
