@@ -63,13 +63,9 @@ button:focus-visible {
     flex: none;
 }
 
-/* Iconos de los botones mientras Windows trabaja. */
-:disabled .scan {
-    content: url("images/scanEspera.png");
-}
-
-:disabled .papelera {
-    content: url("images/papeleraEspera.png");
+/* Aclara los iconos sobre el fondo oscuro de los botones desactivados. */
+.btn:disabled .icono {
+    filter: invert(85%);
 }
 
 /* Centra el icono y el texto y define las medidas comunes de los botones Bootstrap. */
@@ -253,32 +249,6 @@ h1 {
     white-space: nowrap;
 }
 
-
-/* Añade puntos animados mientras se trabaja, sin desplazar el contenido de alrededor. */
-#estado[aria-busy=true]::after {
-    content: "...";
-    position: absolute;
-    animation: puntos 1.2s steps(3, end) infinite;
-}
-
-/* Revela progresivamente los tres puntos mediante un recorte. */
-@keyframes puntos {
-    from {
-        clip-path: inset(0 66% 0 0);
-    }
-
-    to {
-        clip-path: inset(0 -34% 0 0);
-    }
-}
-
-/* Respeta la preferencia del usuario de reducir las animaciones. */
-@media (prefers-reduced-motion: reduce) {
-    #estado::after {
-        animation: none !important;
-    }
-}
-
 /* Si el bloque de introducción es estrecho, reserva dos líneas para el mensaje. */
 @container (width < 490px) {
     #estado {
@@ -296,12 +266,8 @@ h1 {
     --color: #ffb451;
 }
 
-[data-color="usado"] {
-    --color: #a594ed;
-}
-
-[data-color="libre"] {
-    --color: #4a4659;
+[data-color="papelera"] {
+    --color: #57d5ff;
 }
 
 /* Espaciado interior común de los paneles de datos y de las filas de categorías. */
@@ -312,7 +278,7 @@ h1 {
 }
 
 /* Tamaño y color de los textos secundarios con cantidades y selección. */
-#ocupacion,
+#total,
 #leyenda,
 #seleccion {
     font-size: .88rem;
@@ -496,7 +462,7 @@ dialog button {
         margin-block: 1.4vh !important;
     }
 
-    #ocupacion,
+    #total,
     #leyenda,
     #seleccion {
         font-size: .8rem;

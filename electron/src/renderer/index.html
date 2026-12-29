@@ -38,33 +38,32 @@
                             src="images/atardecer.png" alt="" aria-hidden="true">
 
                         <div class="introduccion">
-                            <h1>Limpieza de disco</h1>
+                            <h1>Limpieza de equipo</h1>
 
-                            <p id="estado" role="status" aria-busy="true">Consultando la unidad de Windows</p>
+                            <p id="estado" role="status" aria-busy="false">Pulsa «Analizar equipo» para calcular el
+                                espacio recuperable.</p>
 
-                            <button id="analizar" class="btn accion" disabled>
-                                <img class="icono scan" src="images/scan.png" alt="">Analizar equipo
+                            <button id="analizar" class="btn accion">
+                                <img class="icono" src="images/scan.png" alt="">Analizar equipo
                             </button>
                         </div>
                     </header>
 
-                    <section class="panel capacidad" aria-labelledby="nombreUnidad">
+                    <section class="panel capacidad" aria-labelledby="tituloEspacio">
                         <div class="hstack justify-content-between flex-wrap gap-2">
-                            <h2 id="nombreUnidad">Tu equipo · Unidad de Windows</h2>
-                            <span id="ocupacion"></span>
+                            <h2 id="tituloEspacio">Espacio recuperable</h2>
+                            <span id="total">Sin analizar</span>
                         </div>
 
                         <div class="progress my-3" id="barra" aria-hidden="true">
                             <span class="progress-bar" data-color="cache" hidden></span>
                             <span class="progress-bar" data-color="temporal" hidden></span>
-                            <span class="progress-bar" data-color="usado" hidden></span>
-                            <span class="progress-bar" data-color="libre" hidden></span>
+                            <span class="progress-bar" data-color="papelera" hidden></span>
                         </div>
                         <ul id="leyenda" class="row g-0 list-unstyled mb-0">
-                            <li class="col-6 col-sm-3" data-color="cache">Caché<strong>—</strong></li>
-                            <li class="col-6 col-sm-3" data-color="temporal">Temporales<strong>—</strong></li>
-                            <li class="col-6 col-sm-3" data-color="usado">Ocupado<strong>—</strong></li>
-                            <li class="col-6 col-sm-3" data-color="libre">Libre<strong>—</strong></li>
+                            <li class="col" data-color="cache">Caché<strong>—</strong></li>
+                            <li class="col" data-color="temporal">Temporales<strong>—</strong></li>
+                            <li class="col" data-color="papelera">Papelera<strong>—</strong></li>
                         </ul>
                     </section>
 
@@ -90,10 +89,18 @@
                             <input class="form-check-input mt-0 ms-3 ms-md-4" type="checkbox" disabled>
                         </label>
 
+                        <label id="papelera" class="categoria row g-0 align-items-center" data-color="papelera">
+                            <span class="col hstack gap-3 fw-semibold">
+                                <img class="icono" src="images/papelera.png" alt="">Papelera de reciclaje
+                            </span>
+                            <span class="col-5 col-sm-4 text-end peso">—</span>
+                            <input class="form-check-input mt-0 ms-3 ms-md-4" type="checkbox" disabled>
+                        </label>
+
                         <footer class="hstack justify-content-between bloque gap-2">
-                            <span id="seleccion" aria-live="polite"></span>
+                            <span id="seleccion" aria-live="polite">0 GB seleccionados</span>
                             <button id="limpiar" class="btn accion" disabled>
-                                <img class="icono papelera" src="images/papelera.png" alt="">Limpiar selección
+                                <img class="icono" src="images/escoba.png" alt="">Limpiar selección
                             </button>
                         </footer>
                     </section>

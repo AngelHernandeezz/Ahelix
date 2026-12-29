@@ -173,53 +173,53 @@ final class WindowsData
     }
 
 
-    // ------------------------------ UNIDAD DE WINDOWS -------------------------------
-
     /**
-     * Obtiene la unidad de Windows directamente desde el sistema, aunque su letra cambie.
-     * Esta consulta inicial no necesita crear los componentes COM de limpieza.
+     * Obtiene las letras de los discos locales, extraíbles y de memoria.
+     * Windows marca un bit por letra, empezando por A en el bit cero.
      *
-     * @return array{unidad: string, capacidad: int, libre: int} Letra y tamaños en bytes.
-     * @throws RuntimeException Si Windows no permite identificar o consultar su unidad.
+     * @return list<string> Unidades como C: y D:.
      */
-    public static function obtenerUnidad(): array
+    private static function obtenerUnidades(): array
     {
-        $disco = FFI::cdef('
-            unsigned GetSystemWindowsDirectoryW(uint16_t*, unsigned);
-            int GetDiskFreeSpaceExA(const char*, uint64_t*, uint64_t*, uint64_t*);
+        $discos = FFI::cdef('
+            unsigned GetLogicalDrives(void);
+            unsigned GetDriveTypeA(const char*);
         ', 'kernel32.dll');
 
-        // Windows escribe su carpeta de instalación en UTF-16. Solo necesitamos la letra inicial.
-        $ruta = $disco->new('uint16_t[260]');
-        $longitud = $disco->GetSystemWindowsDirectoryW($ruta, 260);
-        if ($longitud < 3 || $longitud >= 260 || $ruta[1] !== ord(':') || $ruta[2] !== ord('\\')) {
-            throw new RuntimeException('No se pudo identificar la unidad de Windows.');
+        $mascara = $discos->GetLogicalDrives();
+        if (!$mascara) {
+            throw new RuntimeException('No se pudieron consultar las unidades.');
         }
-        $unidad = chr($ruta[0]) . ':';
 
-        // Windows escribe ambos tamaños en las direcciones de memoria que recibe.
-        $total = $disco->new('uint64_t');
-        $libre = $disco->new('uint64_t');
-        if (!$disco->GetDiskFreeSpaceExA($unidad . '\\', null, FFI::addr($total), FFI::addr($libre))) {
-            throw new RuntimeException('No se pudo consultar el espacio de la unidad de Windows.');
+        $unidades = [];
+        for ($i = 0; $i < 26; $i++) {
+            if (!($mascara & (1 << $i))) {
+                continue;
+            }
+
+            $unidad = chr(65 + $i) . ':';
+            if (in_array($discos->GetDriveTypeA($unidad . '\\'), [2, 3, 6], true)) {
+                $unidades[] = $unidad;
+            }
         }
-        return ['unidad' => $unidad, 'capacidad' => $total->cdata, 'libre' => $libre->cdata];
+        return $unidades;
     }
 
-    // ------------------------------ ANALIZAR EQUIPO -------------------------------
-
     /**
-     * Añade a los datos del disco los bytes recuperables de cada categoría.
+     * Suma las estimaciones por disco y consulta la Papelera global una sola vez.
      *
-     * @param array{unidad: string, capacidad: int, libre: int} $disco Unidad de Windows.
-     * @return array{unidad: string, capacidad: int, libre: int, cache: int, temporal: int}
+     * @return array{cache: int, temporal: int, papelera: int} Totales en bytes.
      */
-    public function analizarEquipo(array $disco): array
+    public function analizarEquipo(): array
     {
-        foreach (array_keys(self::CATEGORIAS) as $categoria) {
-            $disco[$categoria] = $this->obtenerEspacio($disco['unidad'], $categoria);
+        $totales = array_fill_keys(array_keys(self::CATEGORIAS), 0);
+        foreach (self::obtenerUnidades() as $unidad) {
+            foreach (array_keys($totales) as $categoria) {
+                $totales[$categoria] += $this->obtenerEspacio($unidad, $categoria);
+            }
         }
-        return $disco;
+        $totales['papelera'] = self::obtenerPapelera();
+        return $totales;
     }
 
     /**
@@ -243,43 +243,97 @@ final class WindowsData
         return $total;
     }
 
+    /**
+     * Consulta la Papelera del usuario en todas las unidades.
+     *
+     * @return int Tamaño de la Papelera en bytes.
+     * @throws RuntimeException Si Windows no puede consultar esa Papelera.
+     */
+    private static function obtenerPapelera(): int
+    {
+        $shell = FFI::cdef('
+        typedef struct {
+            unsigned cbSize;
+            int64_t i64Size;
+            int64_t i64NumItems;
+        } SHQUERYRBINFO;
+
+        int SHQueryRecycleBinW(const uint16_t*, SHQUERYRBINFO*);
+    ', 'shell32.dll');
+
+        // Windows exige indicar el tamaño de esta estructura antes de rellenarla.
+        $datos = $shell->new('SHQUERYRBINFO');
+        $datos->cbSize = FFI::sizeof($datos);
+
+        if ($shell->SHQueryRecycleBinW(null, FFI::addr($datos)) !== 0) {
+            throw new RuntimeException("No se pudo consultar la Papelera.");
+        }
+
+        return $datos->i64Size;
+    }
+
 
     // ------------------------------- LIMPIAR EQUIPO ---------------------------------
 
 
     /**
-     * Limpia únicamente las categorías elegidas en la unidad detectada por PHP.
+     * Limpia las categorías elegidas en las unidades del equipo.
      *
-     * @param string $unidad Letra de la unidad de Windows, incluida la parte «:».
      * @param list<string> $seleccion Categorías marcadas en la interfaz.
      * @return bool Devuelve false si falla algún componente.
      * @throws RuntimeException Si la selección está vacía o contiene categorías desconocidas.
      */
-    public function limpiarEquipo(string $unidad, array $seleccion): bool
+    public function limpiarEquipo(array $seleccion): bool
     {
         // Validamos toda la petición antes de borrar nada. La vista solo envía nombres.
         if (!$seleccion || !array_is_list($seleccion)) {
             throw new RuntimeException('Selección inválida.');
         }
         foreach ($seleccion as $categoria) {
-            if (!is_string($categoria) || !isset(self::CATEGORIAS[$categoria])) {
+            if (!is_string($categoria) || ($categoria !== 'papelera' && !isset(self::CATEGORIAS[$categoria]))) {
                 throw new RuntimeException('Categoría desconocida.');
             }
         }
 
-        // Si un componente falla, intentamos terminar los demás y avisamos de la limpieza parcial.
+        // La Papelera es común a todas las unidades. Solo se vacía una vez.
+        $categorias = array_intersect(array_keys(self::CATEGORIAS), $seleccion);
         $completo = true;
-        foreach (array_unique($seleccion) as $categoria) {
-            foreach (self::CATEGORIAS[$categoria] as $nombre => $id) {
-                if ($this->consultar($unidad, $nombre, $id, eliminar: true) === null) {
-                    $completo = false;
+        if ($categorias) {
+            foreach (self::obtenerUnidades() as $unidad) {
+                foreach ($categorias as $categoria) {
+                    foreach (self::CATEGORIAS[$categoria] as $nombre => $id) {
+                        if ($this->consultar($unidad, $nombre, $id, eliminar: true) === null) {
+                            $completo = false;
+                        }
+                    }
                 }
             }
+        }
+
+        if (in_array('papelera', $seleccion, true) && !self::vaciarPapelera()) {
+            $completo = false;
         }
         return $completo;
     }
 
+    /**
+     * Vacía la Papelera del usuario después de la confirmación de Ahelix.
+     *
+     * @return bool True si Windows completó el vaciado.
+     */
+    private static function vaciarPapelera(): bool
+    {
+        $shell = FFI::cdef('
+            int SHEmptyRecycleBinW(void*, const uint16_t*, unsigned);
+        ', 'shell32.dll');
+
+        // La ruta nula abarca todas las unidades. Los indicadores omiten
+        // la segunda confirmación, la ventana de progreso y el sonido.
+        return $shell->SHEmptyRecycleBinW(null, null, 1 | 2 | 4) === 0;
+    }
+
     // ------------------------------ FUNCIONES AUXILIARES -----------------------------
+
 
     /**
      * Consulta un componente y, si se solicita, le pide limpiar sus archivos.
@@ -403,11 +457,9 @@ if (realpath($argv[0]) !== __FILE__) {
 
 try {
     $accion = $argv[1] ?? '';
-    $disco = WindowsData::obtenerUnidad();
     $datos = match ($accion) {
-        'unidad' => $disco,
-        'analizar' => (new WindowsData())->analizarEquipo($disco),
-        'limpiar' => (new WindowsData())->limpiarEquipo($disco['unidad'], json_decode($argv[2], true, flags: JSON_THROW_ON_ERROR)),
+        'analizar' => (new WindowsData())->analizarEquipo(),
+        'limpiar' => (new WindowsData())->limpiarEquipo(json_decode($argv[2], true, flags: JSON_THROW_ON_ERROR)),
         default => throw new RuntimeException('Operación desconocida.'),
     };
     echo json_encode($datos, JSON_THROW_ON_ERROR);

@@ -5,7 +5,9 @@
 ![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron)
 ![PHP 8.6](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php)
 
-Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grado (TFG). Permite consultar la capacidad de la unidad donde está instalado Windows, estimar cuánto espacio ocupan determinadas cachés y archivos temporales y pedir a Windows que elimine las categorías elegidas.
+Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grado (TFG). Analiza la caché y los archivos temporales que Windows reconoce en las unidades del equipo. También muestra cuánto ocupa la Papelera de reciclaje y permite vaciarla.
+
+> Esta guía describe la rama `main`. El [ejecutable publicado v0.1.0](https://github.com/AngelHernandeezz/Ahelix/releases/tag/v0.1.0) solo analiza caché y temporales de la unidad de Windows. Para probar los cambios actuales, consulta [Desarrollo](#desarrollo).
 
 La aplicación funciona en español. La interfaz se ejecuta en Electron y las consultas se realizan en el equipo mediante PHP y las interfaces nativas de Windows.
 
@@ -30,14 +32,14 @@ Get-FileHash -LiteralPath '.\Ahelix-0.1.0-win-x64.exe' -Algorithm SHA256
 
 ### Analizar y limpiar
 
-1. **Abre Ahelix.** En «Tu equipo» aparecen la letra de Windows, la capacidad y el espacio libre. El análisis de residuos solo empieza cuando lo solicitas.
-2. **Pulsa «Analizar equipo».** Mientras Windows trabaja, los controles se desactivan para evitar solicitudes simultáneas.
-3. **Revisa las cantidades.** Marca «Caché», «Temporales» o ambas. «Seleccionar todo» incluye las categorías disponibles. Puedes desmarcarlas antes de continuar.
-4. **Pulsa «Limpiar selección».** Lee la cantidad estimada y confirma solo si quieres continuar. Cancelar conserva la selección.
-5. **Consulta el resultado.** El mensaje distingue entre limpieza completada y parcial. La aplicación actualiza el espacio libre y deja las casillas desactivadas hasta el siguiente análisis.
+1. **Abre Ahelix.** Puedes consultar la fecha del último análisis guardado en este equipo.
+2. **Pulsa «Analizar equipo».** Los controles se desactivan mientras Windows reúne los datos.
+3. **Revisa las cantidades.** Marca las categorías que quieras limpiar. «Seleccionar todo» incluye la Papelera si tiene espacio recuperable.
+4. **Pulsa «Limpiar selección».** Revisa el aviso. Si cancelas, Ahelix conserva las casillas marcadas.
+5. **Consulta el resultado.** El mensaje indica si la limpieza fue completa o parcial. Para obtener cifras actualizadas, vuelve a analizar.
 
 > [!WARNING]
-> La limpieza es definitiva. Ahelix delega la eliminación en Windows y no ofrece restauración desde la papelera. La confirmación se refiere a categorías completas. No hay una selección individual por archivo.
+> La eliminación es definitiva. Si seleccionas la Papelera, Windows vaciará su contenido en todas las unidades, incluidos los elementos añadidos después del análisis. Revisa antes si necesitas restaurar algún archivo.
 
 ### Interpretar las cifras
 
@@ -47,17 +49,17 @@ Get-FileHash -LiteralPath '.\Ahelix-0.1.0-win-x64.exe' -Algorithm SHA256
 | 0 GB | La consulta no aportó bytes recuperables para esa categoría. |
 | <0,01 GB | Hay una cantidad positiva inferior a una centésima de la unidad mostrada. |
 | Caché y Temporales | Estimaciones de los componentes consultados. |
-| Ocupado | Capacidad menos espacio libre y menos las estimaciones, con un mínimo de cero. |
-| Libre | Espacio libre comunicado por Windows al consultar la unidad. |
+| Papelera | Tamaño total de los elementos de la Papelera del usuario en todas las unidades. |
+| Espacio recuperable | Suma de las tres categorías. |
 | Último análisis | Fecha y hora locales del último análisis correcto de este perfil. |
 
-La interfaz usa la etiqueta «GB» y divide los bytes entre 1.073.741.824 (2³⁰, técnicamente GiB). Redondea a dos decimales. Por ejemplo, si la capacidad es 100, quedan 30 libres y Windows estima 2 de caché y 1 de temporales, la barra reparte 67 en ocupado, 2 en caché, 1 en temporales y 30 en libre.
+La interfaz usa la etiqueta «GB» y divide los bytes entre 1.073.741.824 (2³⁰, técnicamente GiB). Redondea a dos decimales. Si hay 1 GB de caché, 1 GB de temporales y 2 GB en la Papelera, el total es 4 GB. Los tramos de la barra ocupan el 25 %, el 25 % y el 50 %, respectivamente.
 
 ## Qué incluye el análisis
 
-Ahelix obtiene la carpeta de instalación de Windows y usa la letra de esa unidad. Si Windows está en `D:\Windows`, esa será la unidad consultada. El programa no enumera los demás discos ni recorre el árbol completo de archivos.
+Ahelix consulta los discos locales, extraíbles y de memoria con letra de unidad. Suma las estimaciones de cada disco y consulta la Papelera del usuario una sola vez para todo el equipo.
 
-Las dos categorías reúnen diez componentes definidos en [WindowsData.php](electron/src/backend/WindowsData.php). Su disponibilidad depende de los servicios, la configuración, los permisos y la versión de Windows.
+Caché y Temporales reúnen diez componentes definidos en [WindowsData.php](electron/src/backend/WindowsData.php). Su disponibilidad depende de los servicios, la configuración, los permisos y la versión de Windows.
 
 | Categoría | Componente de Windows | Contenido asociado |
 | --- | --- | --- |
@@ -72,11 +74,11 @@ Las dos categorías reúnen diez componentes definidos en [WindowsData.php](elec
 | Temporales | Temporary Setup Files | Archivos temporales de instalación. |
 | Temporales | Temporary Sync Files | Archivos temporales de sincronización. |
 
-### Límites de la versión 0.1.0
+### Alcance del análisis
 
-- La caché privada de aplicaciones como Brave o Discord puede quedar fuera de estas categorías. El resultado no representa toda la caché del equipo pero lo hace más seguro.
+- La caché privada de aplicaciones como Brave o Discord puede quedar fuera de estas categorías.
 - La decisión sobre los archivos corresponde a cada componente. Ahelix no impone un filtro general de 24 horas ni utiliza inteligencia artificial.
-- No se incluyen la papelera, Descargas personales, instalaciones anteriores de Windows, duplicados, archivos huérfanos ni archivos o carpetas vacíos como categorías independientes.
+- No se incluyen Descargas personales, instalaciones anteriores de Windows, duplicados, archivos huérfanos ni archivos o carpetas vacíos como categorías independientes.
 - La estimación puede variar. Antes de limpiar, PHP vuelve a medir cada componente seleccionado. Entre ambos momentos se pueden crear, modificar o eliminar archivos. El análisis no guarda una lista congelada de rutas.
 - El resultado indica cómo terminaron las llamadas a Windows. El espacio realmente liberado puede variar por archivos en uso, regeneración de caché o actividad de otras aplicaciones.
 - Si falta una entrada esperada del registro o no se puede medir, el análisis puede fallar. Algunos estados de inicialización se contabilizan como cero. Un cero no demuestra que la unidad carezca de residuos.
@@ -94,19 +96,12 @@ sequenceDiagram
     participant B as WindowsData.php
     participant W as Windows
     U->>V: Abrir Ahelix
-    V->>P: unidad()
-    P->>M: IPC unidad
-    M->>B: Ejecutar PHP
-    B->>W: Consultar unidad, capacidad y espacio libre
-    W-->>B: Datos del disco
-    B-->>M: JSON
-    M-->>P: Datos
-    P-->>V: Mostrar almacenamiento
+    V->>V: Recuperar fecha del último análisis
     U->>V: Analizar equipo
     V->>P: analizar()
     P->>M: IPC analizar
     M->>B: Ejecutar PHP
-    B->>W: Medir los componentes de cada categoría
+    B->>W: Medir caché y temporales por unidad y consultar la Papelera global
     W-->>B: Estimaciones
     B-->>M: JSON con totales
     M-->>P: Resultado
@@ -117,11 +112,11 @@ sequenceDiagram
         P->>M: IPC limpiar
         M->>B: Ejecutar PHP con la selección
         B->>B: Validar todas las categorías
-        B->>W: Medir y limpiar las categorías elegidas
+        B->>W: Limpiar las categorías elegidas en el equipo
         W-->>B: Resultado por componente
         B-->>M: Resultado global
         M-->>P: Resultado
-        P-->>V: Mostrar informe tras consultar de nuevo la unidad
+        P-->>V: Mostrar informe y descartar estimaciones
     else Cancela
         V-->>U: Conservar la selección
     end
@@ -133,45 +128,41 @@ sequenceDiagram
 | --- | --- |
 | [package.json](electron/package.json) | Declara la versión, la entrada principal y el comando de inicio. |
 | [main.js](electron/src/main/main.js) | Crea la ventana, registra los canales IPC, limita las operaciones simultáneas y ejecuta PHP. |
-| [preload.js](electron/src/main/preload.js) | Expone las tres operaciones de `window.ahelix` a la interfaz mediante `contextBridge`. |
-| [WindowsData.php](electron/src/backend/WindowsData.php) | Identifica la unidad, lee el registro, consulta las estimaciones y solicita la limpieza. |
+| [preload.js](electron/src/main/preload.js) | Expone `window.ahelix.analizar()` y `window.ahelix.limpiar()` a la interfaz mediante `contextBridge`. |
+| [WindowsData.php](electron/src/backend/WindowsData.php) | Enumera las unidades, lee el registro, consulta las estimaciones y solicita la limpieza. |
 | [index.html](electron/src/renderer/index.html) | Define el menú, el panel de almacenamiento, las casillas y el diálogo de resultado. |
 | [diskView.js](electron/src/renderer/diskView.js) | Gestiona la selección, el estado de los botones, la confirmación y la fecha. |
 | [styles.css](electron/src/renderer/styles.css) | Define los colores, la cabecera integrada y el diseño adaptable. |
 | [bootstrap.css](electron/src/renderer/vendor/bootstrap.css) | Contiene las utilidades de distribución y estilo utilizadas en el proyecto. |
-| [packageAhelix.ps1](tools/development/packageAhelix.ps1) | Prepara la copia de distribución y ejecuta las herramientas de empaquetado. |
-| [portable.nsi](tools/development/portable.nsi) | Define el ejecutable portátil y el ciclo de extracción, apertura y cierre. |
 
 ### Comunicación entre procesos
 
 | Llamada de JavaScript | Resultado esperado |
 | --- | --- |
-| `window.ahelix.unidad()` | Objeto con `unidad`, `capacidad` y `libre`. |
-| `window.ahelix.analizar()` | Los datos anteriores más `cache` y `temporal` en bytes. |
+| `window.ahelix.analizar()` | Totales de `cache`, `temporal` y `papelera` en bytes. |
 | `window.ahelix.limpiar(seleccion)` | `true` si todos los componentes terminan correctamente o `false` si el resultado es parcial. |
 
 Ejemplo ilustrativo de respuesta a un análisis, con todos los tamaños expresados en bytes.
 
 ```json
 {
-  "unidad": "C:",
-  "capacidad": 107374182400,
-  "libre": 32212254720,
   "cache": 2147483648,
-  "temporal": 1073741824
+  "temporal": 1073741824,
+  "papelera": 1073741824
 }
 ```
 
-La selección es una lista como `["cache", "temporal"]`. PHP determina la unidad y comprueba la lista antes de eliminar nada. El proceso principal verifica el origen de la solicitud, evita ejecutar dos operaciones al mismo tiempo y conserva una referencia al proceso PHP activo para detenerlo al cerrar la aplicación.
+La selección es una lista como `["cache", "temporal"]`. PHP determina las unidades y comprueba la lista antes de eliminar nada. El proceso principal verifica el origen de la solicitud, evita ejecutar dos operaciones al mismo tiempo y conserva una referencia al proceso PHP activo para detenerlo al cerrar la aplicación.
 
 PHP entrega el JSON por la salida estándar. Si se produce una excepción, escribe el error en la salida de errores y termina con código 1. La interfaz permite volver a intentarlo.
 
 ### Integración con Windows
 
-- **kernel32.dll** proporciona la carpeta del sistema y la capacidad del volumen mediante `GetSystemWindowsDirectoryW` y `GetDiskFreeSpaceExA`.
+- **kernel32.dll** enumera y clasifica las unidades con `GetLogicalDrives` y `GetDriveTypeA`.
+- **shell32.dll** consulta la Papelera mediante `SHQueryRecycleBinW` y la vacía con `SHEmptyRecycleBinW` si se confirma esa categoría.
 - **advapi32.dll** permite leer las entradas de `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches`. Se comprueba el identificador de cada componente antes de crearlo.
-- **ole32.dll** gestiona COM. El componente se inicializa para la unidad de Windows. `GetSpaceUsed` solicita la estimación y `Purge` pide la eliminación cuando existe una selección confirmada con bytes recuperables.
-- **PHP FFI** declara los tipos de memoria, punteros y funciones que utiliza el código. Los avisos de progreso permiten que el componente continúe. La animación de puntos indica actividad y no calcula un porcentaje.
+- **ole32.dll** gestiona COM. El componente se inicializa para cada unidad compatible. `GetSpaceUsed` solicita la estimación y `Purge` pide la eliminación cuando existe una selección confirmada con bytes recuperables.
+- **PHP FFI** declara los tipos de memoria, punteros y funciones que utiliza el código. Los avisos de progreso permiten que el componente continúe.
 
 ### Datos locales
 
@@ -181,7 +172,7 @@ El inicio, la limpieza y los análisis fallidos conservan el valor previo. Los r
 
 ## Desarrollo
 
-Para trabajar con las dependencias incluidas, extrae `Ahelix-0.1.0-Development.zip` y abre la carpeta que contiene `electron` y `tools`. Puedes pasar directamente a [Abrir la aplicación en desarrollo](#abrir-la-aplicación-en-desarrollo). Si has clonado el repositorio o descargado el código fuente de GitHub, sigue los pasos de preparación que aparecen a continuación.
+Para trabajar con la versión publicada y sus dependencias, extrae `Ahelix-0.1.0-Development.zip` y abre la carpeta que contiene `electron` y `tools`. Puedes pasar directamente a [Abrir la aplicación en desarrollo](#abrir-la-aplicación-en-desarrollo). Si has clonado el repositorio o descargado el código fuente de GitHub, sigue los pasos de preparación que aparecen a continuación.
 
 ### Entorno usado para la versión 0.1.0
 
@@ -252,7 +243,7 @@ El comando `start` ejecuta `electron .`. Electron lee el campo `main` de `packag
 
 ### Comprobar PHP sin abrir Electron
 
-Estas dos consultas son de lectura. La primera obtiene el espacio del disco y la segunda ejecuta el análisis.
+El siguiente comando ejecuta un análisis de solo lectura y muestra los totales en bytes.
 
 ```powershell
 Set-Location 'D:\Ahelix'
@@ -261,7 +252,6 @@ $ffi = Join-Path $PWD 'tools\php\ext\php_ffi.dll'
 $script = Join-Path $PWD 'electron\src\backend\WindowsData.php'
 $opciones = @('-n', '-d', "extension=$ffi", '-d', 'ffi.enable=true', $script)
 
-& $php @opciones unidad
 & $php @opciones analizar
 ```
 
@@ -270,6 +260,8 @@ La opción `-n` omite el archivo de configuración global de PHP. Cada `-d` acti
 ## Distribución
 
 ### Construir el ejecutable
+
+El empaquetado requiere los scripts y las herramientas locales de `tools/development`. Esta carpeta está excluida de Git. Si partes del ZIP de desarrollo, utiliza el código de `electron` de la rama que quieras empaquetar.
 
 ```powershell
 Set-Location 'D:\Ahelix'
@@ -300,7 +292,7 @@ El archivo único facilita la distribución y requiere extracción temporal en c
 
 ### Publicar una entrega en GitHub
 
-- Versiona el código fuente, las imágenes, los scripts de compilación y la documentación. Evita subir `node_modules`, los entornos locales, las cachés y `dist` como código fuente.
+- Versiona el código fuente, las imágenes y la documentación. Evita subir `node_modules`, los entornos locales, las cachés y `dist` como código fuente.
 - Comprueba que la etiqueta de la entrega coincide con la versión del proyecto, por ejemplo `v0.1.0`.
 - Crea una publicación en **GitHub Releases** y adjunta el archivo `.exe` como recurso descargable. El ZIP de código fuente que genera GitHub tiene otra finalidad.
 - Incluye los requisitos, las limitaciones conocidas y el SHA-256 calculado sobre el ejecutable que realmente publiques. Una nueva compilación puede producir un hash distinto.
@@ -321,7 +313,7 @@ Set-Location 'D:\Ahelix'
 
 | Prueba | Resultado esperado |
 | --- | --- |
-| Abrir en un perfil nuevo | Aparecen la unidad y la capacidad. El último análisis indica «Sin analizar». |
+| Abrir en un perfil nuevo | El botón «Analizar equipo» está disponible y el último análisis indica «Sin analizar». |
 | Analizar con residuos | Las categorías con bytes recuperables se habilitan y se actualiza la fecha. |
 | Analizar sin residuos | La interfaz indica que no se detectó espacio recuperable. La limpieza queda deshabilitada. |
 | Seleccionar una categoría | El total solo incluye la categoría marcada. |
@@ -342,8 +334,7 @@ Para probar el borrado definitivo, utiliza una máquina virtual o un entorno de 
 | No se reconoce `node` o `npm.cmd` | Revisa la ubicación de `tools\node` y el PATH de la terminal actual. |
 | Falta `php_ffi.dll` | Utiliza la carpeta `ext` de la misma distribución PHP x64 y comprueba su ruta. |
 | PHP no inicia y falta una biblioteca de Visual C++ | Comprueba los requisitos de la compilación de PHP y el redistribuible x64 de Microsoft correspondiente. |
-| No se puede consultar la unidad | Ejecuta la consulta `unidad` de la guía y revisa el mensaje devuelto por PHP. |
-| La capacidad aparece, pero el análisis falla | Ejecuta `analizar` en PowerShell para identificar si falla un componente del registro o COM. |
+| El análisis falla | Ejecuta `analizar` en PowerShell para identificar si falla la consulta de unidades, un componente COM o la Papelera. |
 | Una aplicación ocupa espacio pero aparece 0 GB recuperable | Su caché puede estar fuera de los componentes consultados. |
 | El portátil no se abre | Comprueba el espacio disponible, los permisos de la carpeta temporal y los avisos de Windows. |
 | La fecha no persiste | Comprueba si el perfil permite almacenamiento local o si se borraron los datos de la aplicación. |
@@ -351,12 +342,9 @@ Para probar el borrado definitivo, utiliza una máquina virtual o un entorno de 
 
 ## Evolución prevista
 
-La versión 0.1.0 se centra en la unidad de Windows, la caché y los temporales. Las siguientes funciones se plantean como trabajo futuro, sin fechas de entrega comprometidas.
-
-1. Papelera de reciclaje con confirmación independiente.
-2. Residuos de Windows con categorías desplegables y una explicación de cada opción.
-3. Detección de duplicados y archivos huérfanos con revisión previa.
-4. Análisis de almacenamiento y traslado de archivos entre unidades.
+1. Residuos de Windows con categorías desplegables y una explicación de cada opción.
+2. Detección de duplicados y archivos huérfanos con revisión previa.
+3. Análisis de almacenamiento y traslado de archivos entre unidades.
 
 ## Créditos y licencias
 

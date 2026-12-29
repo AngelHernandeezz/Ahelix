@@ -7,7 +7,7 @@ const estado = porId("estado");
 const analizar = porId("analizar");
 const limpiar = porId("limpiar");
 const todo = porId("todo");
-const categorias = ["cache", "temporal"];
+const categorias = ["cache", "temporal", "papelera"];
 const formato = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 
 // Cada fila conserva su propia casilla, el texto del tamaño y los bytes medidos.
@@ -20,7 +20,7 @@ const cifraRecuperable = document.createElement("strong");
 
 
 /**
- * Conecta los controles una sola vez. Al abrir solo pedimos la capacidad y el espacio libre.
+ * Conecta los controles una sola vez. Windows se consulta al pulsar Analizar.
  *
  * @returns {void}
  */
@@ -36,10 +36,9 @@ function iniciar() {
         casilla.onchange = mostrarSeleccion;
     }
 
-    analizar.onclick = function analizarEquipo() { return actualizar("analizar"); };
+    analizar.onclick = () => actualizar("analizar");
     todo.onclick = marcarTodo;
     limpiar.onclick = confirmarLimpieza;
-    actualizar("unidad");
 }
 
 iniciar();
@@ -73,108 +72,81 @@ function actualizarFechaAnalisis(fecha) {
 
 
 /**
- * Espera la respuesta de Windows y actualiza la pantalla.
- * Tras limpiar solo se consulta el espacio libre, sin repetir el análisis.
+ * Bloquea los controles mientras Windows analiza o limpia el equipo.
+ * Tras limpiar se descartan las estimaciones del análisis anterior.
  *
- * @param {"unidad"|"analizar"|"limpiar"} accion Operación solicitada.
+ * @param {"analizar"|"limpiar"} accion Operación solicitada.
  * @param {string[]} [seleccion] Categorías confirmadas por el usuario.
- * @returns {Promise<void>} Termina al mostrar el resultado o el error.
+ * @returns {Promise<void>}
  */
 async function actualizar(accion, seleccion) {
-    // Impide que cambie la selección durante la operación y activa los puntos animados.
+    const esAnalisis = accion === "analizar";
     estado.setAttribute("aria-busy", "true");
-    if (accion === "analizar") { estado.textContent = "Consultando Windows, espere"; }
-    if (accion === "limpiar") { estado.textContent = "Revisando la selección"; }
+    estado.textContent = esAnalisis ? "Analizando el equipo, espere un momento..." : "Limpiando la selección, espere un momento...";
     for (const control of document.querySelectorAll("#limpieza button, #limpieza input")) {
         control.disabled = true;
     }
 
-    let informe = null;
-    let disco = null;
-
     try {
-        if (accion === "limpiar") { informe = await window.ahelix.limpiar(seleccion) }
-        disco = (accion === "analizar") ? await window.ahelix.analizar() : await window.ahelix.unidad();
+        if (esAnalisis) {
+            const datos = await window.ahelix.analizar();
+            mostrarResultados(datos);
+            actualizarFechaAnalisis(Temporal.Now.instant());
+        } else {
+            const completo = await window.ahelix.limpiar(seleccion);
+            mostrarResultados(null);
+            estado.textContent = "Pulsa «Analizar equipo» para actualizar los resultados.";
+            porId("mensaje").textContent = completo ? "Se ha completado la limpieza" :
+                "Limpieza parcial, Windows no pudo limpiar todos los componentes seleccionados.";
+            porId("informe").showModal();
+        }
     } catch {
-        estado.textContent = "No se pudo consultar la unidad de Windows. Vuelve a intentarlo.";
-        if (accion === "analizar") { estado.textContent = "No se pudo analizar la unidad. Vuelve a intentarlo."; }
-        if (accion === "limpiar" && informe === null) { estado.textContent = "No se pudo completar la limpieza. Vuelve a analizar."; }
-    }
-
-    mostrarDisco(disco);
-    analizar.disabled = false;
-    estado.setAttribute("aria-busy", "false");
-
-    if (informe !== null) {
-        porId("mensaje").textContent = informe ? "Se ha completado la limpieza" : "Limpieza parcial. Windows no pudo limpiar todos los componentes seleccionados.";
-        porId("informe").showModal();
+        mostrarResultados(null);
+        estado.textContent = esAnalisis ? "No se pudo analizar el equipo, vuelve a intentarlo." :
+            "No se pudo completar la limpieza, vuelve a analizar.";
+    } finally {
+        analizar.disabled = false;
+        estado.setAttribute("aria-busy", "false");
     }
 }
 
-
-// ------------------------------ ALMACENAMIENTO ------------------------------
-
-
 /**
- * Actualiza la capacidad, los tamaños y la fecha de la medición.
+ * Cada tramo representa la proporción de esa categoría sobre el total recuperable.
  *
- * @param {Object|null} disco Datos de la unidad de Windows o null si falló la consulta.
+ * @param {Object|null} datos Bytes por categoría o null para reiniciar la vista.
  * @returns {void}
  */
-function mostrarDisco(disco) {
-    const analizado = disco?.cache !== undefined;
-
-    porId("nombreUnidad").textContent = disco ? "Tu equipo · Windows (" + disco.unidad + ")" : "Tu equipo · Unidad de Windows";
-    porId("ocupacion").textContent = disco ? formatearGB(disco.libre) + " libres de " + formatearGB(disco.capacidad) : "Sin datos";
-
-    if (analizado) { actualizarFechaAnalisis(Temporal.Now.instant()); }
-
+function mostrarResultados(datos) {
+    let total = 0;
     for (const tipo of categorias) {
         const fila = filas[tipo];
-        fila.bytes = disco?.[tipo] ?? 0;
+        fila.bytes = datos?.[tipo] ?? 0;
         fila.casilla.checked = false;
         fila.casilla.disabled = fila.bytes === 0;
+        total += fila.bytes;
     }
 
-    const recuperable = filas.cache.bytes + filas.temporal.bytes;
-    todo.disabled = recuperable === 0;
-    mostrarBarra(disco, recuperable);
-    mostrarSeleccion();
-
-    if (!disco) { return; }
-
-    if (!analizado) {
-        estado.textContent = "Pulsa «Analizar equipo» para buscar caché y temporales.";
-    } else if (recuperable) {
-        cifraRecuperable.textContent = formatearGB(recuperable);
-        estado.replaceChildren("Se pueden recuperar ", cifraRecuperable, " en la unidad de Windows");
-    } else {
-        estado.textContent = "Sin espacio recuperable detectado en la unidad de Windows";
-    }
-}
-
-/**
- * Reparte el espacio entre los cuatro tramos fijos de la barra y actualiza la leyenda.
- *
- * @param {Object|null} disco Capacidad, espacio libre y estimaciones de Windows.
- * @param {number} recuperable Suma de caché y temporales en bytes.
- * @returns {void}
- */
-function mostrarBarra(disco, recuperable) {
-    const usado = disco ? Math.max(0, disco.capacidad - disco.libre - recuperable) : null;
-
+    // Con cero bytes ocultamos todos los tramos y evitamos dividir entre cero.
     for (const tramo of tramos) {
         const tipo = tramo.dataset.color;
-        const bytes = tipo === "usado" ? usado : disco?.[tipo];
-        const texto = bytes == null ? "—" : formatearGB(bytes);
+        const fila = filas[tipo];
+        tramo.hidden = fila.bytes === 0;
+        if (!tramo.hidden) tramo.style.width = fila.bytes / total * 100 + "%";
+        fila.peso.textContent = datos ? formatearGB(fila.bytes) : "—";
+        document.querySelector('#leyenda [data-color="' + tipo + '"] strong').textContent = fila.peso.textContent;
+    }
 
-        tramo.hidden = !disco?.capacidad || !bytes;
-        if (!tramo.hidden) tramo.style.width = bytes / disco.capacidad * 100 + "%";
-        document.querySelector('#leyenda [data-color="' + tipo + '"] strong').textContent = texto;
-        if (filas[tipo]) filas[tipo].peso.textContent = texto;
+    porId("total").textContent = datos ? formatearGB(total) : "Sin analizar";
+    todo.disabled = total === 0;
+    mostrarSeleccion();
+
+    if (datos && total) {
+        cifraRecuperable.textContent = formatearGB(total);
+        estado.replaceChildren("Puedes liberar ", cifraRecuperable, " en este equipo.");
+    } else if (datos) {
+        estado.textContent = "Sin espacio recuperable detectado en este equipo.";
     }
 }
-
 
 // ------------------------------ SELECCIÓN Y LIMPIEZA ------------------------------
 
@@ -205,7 +177,7 @@ function mostrarSeleccion() {
         if (fila.casilla.checked) bytes += fila.bytes;
     }
 
-    const completo = bytes > 0 && bytes === filas.cache.bytes + filas.temporal.bytes;
+    const completo = bytes > 0 && categorias.every(tipo => filas[tipo].casilla.disabled || filas[tipo].casilla.checked);
     todo.textContent = completo ? "Desmarcar todo" : "Seleccionar todo";
     porId("seleccion").textContent = formatearGB(bytes) + " seleccionados";
     limpiar.disabled = bytes === 0;
@@ -217,13 +189,14 @@ function mostrarSeleccion() {
  * @returns {Promise<void>} Termina al cancelar o al finalizar la limpieza.
  */
 async function confirmarLimpieza() {
+    const seleccion = categorias.filter(tipo => filas[tipo].casilla.checked);
     const detalle = porId("seleccion").textContent;
-    const aviso = "¿Eliminar definitivamente los datos seleccionados?\n" + detalle + " en la unidad de Windows.\nEsta acción no se puede deshacer.";
+    const aviso = "¿Deseas eliminar definitivamente los datos seleccionados?\n" +
+        "Son " + detalle + " en todas las unidades del equipo.\nEsta acción no se puede deshacer.";
 
     if (!window.confirm(aviso)) return;
 
-    // Por ejemplo, al marcar las dos casillas enviamos ["cache", "temporal"].
-    const seleccion = categorias.filter(tipo => filas[tipo].casilla.checked);
+    // Por ejemplo, al marcar Caché y Papelera enviamos ["cache", "papelera"].
     await actualizar("limpiar", seleccion);
 }
 
