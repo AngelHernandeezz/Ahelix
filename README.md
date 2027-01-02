@@ -1,11 +1,11 @@
 # Ahelix — Limpieza de disco para Windows
 
-![Versión 0.2.0](https://img.shields.io/badge/versión-0.2.0-ff9a86)
+![Versión 0.3.0](https://img.shields.io/badge/versión-0.3.0-ff9a86)
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron)
 ![PHP 8.6](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php)
 
-Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grado (TFG). Analiza la caché y los archivos temporales que Windows reconoce en las unidades del equipo. También muestra cuánto ocupa la Papelera de reciclaje y permite vaciarla.
+Ahelix es una aplicación de escritorio desarrollada como Trabajo de Fin de Grado (TFG). Analiza la caché y los archivos temporales que Windows reconoce en las unidades del equipo. También permite vaciar la Papelera y revisar seis tipos de residuos de Windows. Esta documentación describe el código en desarrollo. Consulta las notas de cada descarga para conocer su versión publicada.
 
 ## Descargas de Ahelix
 
@@ -26,10 +26,10 @@ La aplicación funciona en español. La interfaz se ejecuta en Electron y las co
 
 1. Abre [Releases](https://github.com/AngelHernandeezz/Ahelix/releases) y busca la etiqueta `Ahelix-Executable`. Si tienes una compilación local, encontrarás el ejecutable en `dist`.
 2. Guarda `Ahelix-win-x64.exe` en una carpeta con permiso de ejecución. Es el único archivo que tienes que entregar a otra persona.
-3. Ábrelo con doble clic. Durante unos segundos el lanzador prepara Electron, PHP y la interfaz en una carpeta temporal del usuario.
+3. Ábrelo con doble clic y acepta el aviso de administrador de Windows. Durante unos segundos el lanzador prepara Electron, PHP y la interfaz en una carpeta temporal del usuario.
 4. Al cerrar la ventana, el lanzador espera a que termine Electron y retira esa carpeta. La fecha del último análisis queda guardada en el perfil local.
 
-Se necesita Windows de 64 bits, permiso para escribir y ejecutar en la carpeta temporal y espacio para la copia descomprimida. El lanzador se ejecuta con los permisos del usuario. Electron y PHP se incluyen en el paquete. Node.js, npm, NSIS y rcedit solo intervienen en el desarrollo o en la construcción del paquete.
+Se necesita Windows de 64 bits, una cuenta con permisos de administrador, permiso para escribir y ejecutar en la carpeta temporal y espacio para la copia descomprimida. El lanzador solicita elevación una vez por apertura. Electron y PHP heredan esos permisos. Node.js, npm, NSIS y rcedit solo intervienen en el desarrollo o en la construcción del paquete.
 
 La compilación del TFG se distribuye sin firma digital. Windows puede mostrar un aviso de editor desconocido. Comprueba el origen del archivo y, si quien lo distribuye facilita un SHA-256, compáralo con el que obtienes mediante PowerShell.
 
@@ -40,9 +40,9 @@ Get-FileHash -LiteralPath '.\Ahelix-win-x64.exe' -Algorithm SHA256
 ### Analizar y limpiar
 
 1. **Abre Ahelix.** Puedes consultar la fecha del último análisis guardado en este equipo.
-2. **Pulsa «Analizar equipo».** Los controles se desactivan mientras Windows reúne los datos.
-3. **Revisa las cantidades.** Marca las categorías que quieras limpiar. «Seleccionar todo» incluye la Papelera si tiene espacio recuperable.
-4. **Pulsa «Limpiar selección».** Revisa el aviso. Si cancelas, Ahelix conserva las casillas marcadas.
+2. **Pulsa «Analizar equipo».** Windows reúne los datos con los permisos concedidos al abrir Ahelix.
+3. **Revisa las cantidades.** Pulsa «Residuos de Windows» para revisar las opciones y «Aceptar» para cerrar el diálogo. La casilla de la fila marca el grupo completo. El botón global «Seleccionar todo» incluye tanto la Papelera como todos los residuos disponibles.
+4. **Pulsa «Limpiar selección».** Confirma la selección antes de eliminar archivos.
 5. **Consulta el resultado.** El mensaje indica si la limpieza fue completa o parcial. Para obtener cifras actualizadas, vuelve a analizar.
 
 > [!WARNING]
@@ -57,8 +57,17 @@ Get-FileHash -LiteralPath '.\Ahelix-win-x64.exe' -Algorithm SHA256
 | <0,01 GB | Hay una cantidad positiva inferior a una centésima de la unidad mostrada. |
 | Caché y Temporales | Estimaciones de los componentes consultados. |
 | Papelera | Tamaño total de los elementos de la Papelera del usuario en todas las unidades. |
-| Espacio recuperable | Suma de las tres categorías. |
+| Residuos de Windows | Actualizaciones, controladores antiguos, instalaciones anteriores, archivos ESD, demostración y fragmentos de CHKDSK. |
+| Espacio recuperable | Suma de las cuatro categorías, contando cada opción una sola vez. |
 | Último análisis | Fecha y hora locales del último análisis correcto de este perfil. |
+
+Ahelix excluye los registros de instalación y actualización y los informes de errores para conservar información de diagnóstico.
+
+Los residuos se consultan en la unidad de Windows, salvo los fragmentos de CHKDSK, que se buscan mediante los componentes de cada unidad compatible. Si una consulta falla, su opción se oculta y el subtotal se marca como parcial. Si fallan todas, el grupo indica «No disponible». Una medición de cero bytes sigue visible con la casilla desactivada.
+
+Para las actualizaciones antiguas, Ahelix usa el componente `Update Cleanup` de Windows. Solo suma y permite seleccionar el espacio que ese componente identifica como recuperable. La detección depende de los permisos y no enumera paquetes individuales.
+
+**Antes de marcar todo**, revisa las advertencias. Eliminar instalaciones anteriores puede borrar archivos de Windows.old e impedir volver a la versión anterior. Los paquetes antiguos y los archivos ESD pueden servir para recuperar el sistema. Los fragmentos de CHKDSK pueden contener datos personales recuperables.
 
 La interfaz usa la etiqueta «GB» y divide los bytes entre 1.073.741.824 (2³⁰, técnicamente GiB). Redondea a dos decimales. Si hay 1 GB de caché, 1 GB de temporales y 2 GB en la Papelera, el total es 4 GB. Los tramos de la barra ocupan el 25 %, el 25 % y el 50 %, respectivamente.
 
@@ -66,7 +75,7 @@ La interfaz usa la etiqueta «GB» y divide los bytes entre 1.073.741.824 (2³�
 
 Ahelix consulta los discos locales, extraíbles y de memoria con letra de unidad. Suma las estimaciones de cada disco y consulta la Papelera del usuario una sola vez para todo el equipo.
 
-Caché y Temporales reúnen diez componentes definidos en [WindowsData.php](electron/src/backend/WindowsData.php). Su disponibilidad depende de los servicios, la configuración, los permisos y la versión de Windows.
+Caché y Temporales reúnen diez componentes definidos en [CleanupCategories.php](electron/src/backend/cleanup/CleanupCategories.php). Su disponibilidad depende de los servicios, la configuración, los permisos y la versión de Windows.
 
 | Categoría | Componente de Windows | Contenido asociado |
 | --- | --- | --- |
@@ -85,7 +94,7 @@ Caché y Temporales reúnen diez componentes definidos en [WindowsData.php](elec
 
 - La caché privada de aplicaciones como Brave o Discord puede quedar fuera de estas categorías.
 - La decisión sobre los archivos corresponde a cada componente. Ahelix no impone un filtro general de 24 horas ni utiliza inteligencia artificial.
-- No se incluyen Descargas personales, instalaciones anteriores de Windows, duplicados, archivos huérfanos ni archivos o carpetas vacíos como categorías independientes.
+- No se incluyen Descargas personales, duplicados, archivos huérfanos ni archivos o carpetas vacíos como categorías independientes.
 - La estimación puede variar. Antes de limpiar, PHP vuelve a medir cada componente seleccionado. Entre ambos momentos se pueden crear, modificar o eliminar archivos. El análisis no guarda una lista congelada de rutas.
 - El resultado indica cómo terminaron las llamadas a Windows. El espacio realmente liberado puede variar por archivos en uso, regeneración de caché o actividad de otras aplicaciones.
 - Si falta una entrada esperada del registro o no se puede medir, el análisis puede fallar. Algunos estados de inicialización se contabilizan como cero. Un cero no demuestra que la unidad carezca de residuos.
@@ -108,7 +117,7 @@ sequenceDiagram
     V->>P: analizar()
     P->>M: IPC analizar
     M->>B: Ejecutar PHP
-    B->>W: Medir caché y temporales por unidad y consultar la Papelera global
+    B->>W: Medir caché, temporales, residuos de Windows y Papelera global
     W-->>B: Estimaciones
     B-->>M: JSON con totales
     M-->>P: Resultado
@@ -136,7 +145,12 @@ sequenceDiagram
 | [package.json](electron/package.json) | Declara la versión, la entrada principal y el comando de inicio. |
 | [main.js](electron/src/main/main.js) | Crea la ventana, registra los canales IPC, limita las operaciones simultáneas y ejecuta PHP. |
 | [preload.js](electron/src/main/preload.js) | Expone `window.ahelix.analizar()` y `window.ahelix.limpiar()` a la interfaz mediante `contextBridge`. |
-| [WindowsData.php](electron/src/backend/WindowsData.php) | Enumera las unidades, lee el registro, consulta las estimaciones y solicita la limpieza. |
+| [WindowsData.php](electron/src/backend/WindowsData.php) | Recibe la acción de Electron y devuelve el resultado en JSON. |
+| [DiskCleanup.php](electron/src/backend/cleanup/DiskCleanup.php) | Coordina el análisis, valida la selección y solicita la limpieza. |
+| [CleanupCategories.php](electron/src/backend/cleanup/CleanupCategories.php) | Define las categorías permitidas y sus identificadores COM. |
+| [WindowsDrives.php](electron/src/backend/windows/WindowsDrives.php) | Enumera las unidades compatibles. |
+| [WindowsCOM.php](electron/src/backend/windows/WindowsCOM.php) | Consulta el registro y gestiona los componentes de limpieza mediante FFI y COM. |
+| [RecycleBin.php](electron/src/backend/windows/RecycleBin.php) | Consulta o vacía la Papelera global. |
 | [index.html](electron/src/renderer/index.html) | Define el menú, el panel de almacenamiento, las casillas y el diálogo de resultado. |
 | [diskView.js](electron/src/renderer/diskView.js) | Gestiona la selección, el estado de los botones, la confirmación y la fecha. |
 | [styles.css](electron/src/renderer/styles.css) | Define los colores, la cabecera integrada y el diseño adaptable. |
@@ -146,20 +160,22 @@ sequenceDiagram
 
 | Llamada de JavaScript | Resultado esperado |
 | --- | --- |
-| `window.ahelix.analizar()` | Totales de `cache`, `temporal` y `papelera` en bytes. |
+| `window.ahelix.analizar()` | Totales de `cache`, `temporal` y `papelera`, además de cada residuo de Windows en bytes o `null` si falla su consulta. |
 | `window.ahelix.limpiar(seleccion)` | `true` si todos los componentes terminan correctamente o `false` si el resultado es parcial. |
 
-Ejemplo ilustrativo de respuesta a un análisis, con todos los tamaños expresados en bytes.
+Ejemplo abreviado de respuesta a un análisis, con todos los tamaños expresados en bytes.
 
 ```json
 {
   "cache": 2147483648,
   "temporal": 1073741824,
-  "papelera": 1073741824
+  "papelera": 1073741824,
+  "demostracion": 0,
+  "actualizaciones": 0
 }
 ```
 
-La selección es una lista como `["cache", "temporal"]`. PHP determina las unidades y comprueba la lista antes de eliminar nada. El proceso principal verifica el origen de la solicitud, evita ejecutar dos operaciones al mismo tiempo y conserva una referencia al proceso PHP activo para detenerlo al cerrar la aplicación.
+La selección es una lista como `["cache", "actualizaciones"]`. PHP determina las unidades y comprueba la lista antes de eliminar nada. El proceso principal verifica el origen de la solicitud, evita ejecutar dos operaciones al mismo tiempo y conserva una referencia al proceso PHP activo para detenerlo al cerrar la aplicación.
 
 PHP entrega el JSON por la salida estándar. Si se produce una excepción, escribe el error en la salida de errores y termina con código 1. La interfaz permite volver a intentarlo.
 
@@ -181,7 +197,7 @@ El inicio, la limpieza y los análisis fallidos conservan el valor previo. Los r
 
 Para trabajar con la versión publicada y sus dependencias, extrae `Ahelix-Development.zip` y abre la carpeta que contiene `electron` y `tools`. Puedes pasar directamente a [Abrir la aplicación en desarrollo](#abrir-la-aplicación-en-desarrollo). Si has clonado el repositorio o descargado el código fuente de GitHub, sigue los pasos de preparación que aparecen a continuación.
 
-### Entorno usado para la versión 0.2.0
+### Entorno usado para la versión 0.3.0
 
 | Herramienta | Versión o configuración |
 | --- | --- |
@@ -201,7 +217,15 @@ Ahelix/
 │   ├── package.json
 │   ├── node_modules/               Dependencias instaladas con npm
 │   └── src/
-│       ├── backend/WindowsData.php
+│       ├── backend/
+│       │   ├── WindowsData.php
+│       │   ├── cleanup/
+│       │   │   ├── CleanupCategories.php
+│       │   │   └── DiskCleanup.php
+│       │   └── windows/
+│       │       ├── WindowsDrives.php
+│       │       ├── WindowsCOM.php
+│       │       └── RecycleBin.php
 │       ├── main/
 │       │   ├── main.js
 │       │   └── preload.js
@@ -246,7 +270,7 @@ Set-Location '.\electron'
 npm.cmd start
 ```
 
-El comando `start` ejecuta `electron .`. Electron lee el campo `main` de `package.json` y abre `src/main/main.js`. Las variables definidas de esta manera solo afectan a la sesión actual de PowerShell.
+Para probar el mismo acceso que tendrá el ejecutable portátil, abre PowerShell como administrador antes de ejecutar estos comandos. El comando `start` ejecuta `electron .`. Electron lee el campo `main` de `package.json` y abre `src/main/main.js`. Las variables definidas de esta manera solo afectan a la sesión actual de PowerShell.
 
 ### Comprobar PHP sin abrir Electron
 
@@ -275,7 +299,7 @@ Set-Location 'D:\Ahelix'
 .\tools\development\packageAhelix.ps1
 ```
 
-El resultado de esta versión es `dist\Ahelix-0.2.0-win-x64.exe`. El script toma la versión de [electron/package.json](electron/package.json). Al preparar otra entrega, actualiza el campo `version` con tres números separados por puntos y vuelve a ejecutar el comando. La compilación reemplaza el ejecutable de igual versión cuando finaliza correctamente.
+El resultado de esta versión es `dist\Ahelix-0.3.0-win-x64.exe`. El script toma la versión de [electron/package.json](electron/package.json). Al preparar otra entrega, actualiza el campo `version` con tres números separados por puntos y vuelve a ejecutar el comando. La compilación reemplaza el ejecutable de igual versión cuando finaliza correctamente.
 
 ### Qué hacen rcedit y NSIS
 
@@ -313,7 +337,9 @@ Set-Location 'D:\Ahelix'
 .\tools\node\node.exe --check .\electron\src\main\main.js
 .\tools\node\node.exe --check .\electron\src\main\preload.js
 .\tools\node\node.exe --check .\electron\src\renderer\diskView.js
-.\tools\php\php.exe -n -l .\electron\src\backend\WindowsData.php
+Get-ChildItem .\electron\src\backend -Recurse -Filter *.php | ForEach-Object {
+    .\tools\php\php.exe -n -l $_.FullName
+}
 ```
 
 ### Guía de revisión manual
@@ -321,6 +347,8 @@ Set-Location 'D:\Ahelix'
 | Prueba | Resultado esperado |
 | --- | --- |
 | Abrir en un perfil nuevo | El botón «Analizar equipo» está disponible y el último análisis indica «Sin analizar». |
+| Esperar durante el análisis | Los tres puntos se animan sin mover el botón. Con movimiento reducido se muestran fijos. |
+| Revisar residuos de Windows | Un clic fuera o Escape mantienen el diálogo abierto. «Aceptar» lo cierra y conserva la selección. |
 | Analizar con residuos | Las categorías con bytes recuperables se habilitan y se actualiza la fecha. |
 | Analizar sin residuos | La interfaz indica que no se detectó espacio recuperable. La limpieza queda deshabilitada. |
 | Seleccionar una categoría | El total solo incluye la categoría marcada. |
@@ -349,9 +377,8 @@ Para probar el borrado definitivo, utiliza una máquina virtual o un entorno de 
 
 ## Evolución prevista
 
-1. Residuos de Windows con categorías desplegables y una explicación de cada opción.
-2. Detección de duplicados y archivos huérfanos con revisión previa.
-3. Análisis de almacenamiento y traslado de archivos entre unidades.
+1. Detección de duplicados y archivos huérfanos con revisión previa.
+2. Análisis de almacenamiento y traslado de archivos entre unidades.
 
 ## Créditos y licencias
 

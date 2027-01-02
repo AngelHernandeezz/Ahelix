@@ -130,7 +130,7 @@ function registrarOperacion(accion) {
  *
  * @param {"limpiar"|"analizar"} accion Acción que ejecutará PHP.
  * @param {string[]|null} [seleccion=null] Categorías elegidas para todo el equipo.
- * @returns {Promise<Object|boolean>} Datos devueltos por PHP tras analizar su respuesta JSON.
+ * @returns {Promise<Object|boolean>} Resultado devuelto por PHP.
  */
 async function consultarWindows(accion, seleccion = null) {
   const tarea = ejecutar(rutaPhp, [...argumentosPhp, accion, JSON.stringify(seleccion)], { windowsHide: true });

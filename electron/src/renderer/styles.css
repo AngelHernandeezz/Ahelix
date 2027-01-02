@@ -225,6 +225,24 @@ h1 {
     overflow-wrap: anywhere;
 }
 
+/* Reservamos el ancho de los tres puntos y revelamos uno más en cada paso. */
+#estado[aria-busy="true"]::after {
+    content: "...";
+    display: inline-block;
+    letter-spacing: .08em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #estado[aria-busy="true"]::after {
+        animation: puntos 1.2s steps(3, jump-start) infinite;
+    }
+}
+
+@keyframes puntos {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+}
+
 /* Colores específicos del botón Analizar en reposo, hover y durante una operación. */
 #analizar {
     background: #ffac92;
@@ -268,6 +286,10 @@ h1 {
 
 [data-color="papelera"] {
     --color: #57d5ff;
+}
+
+[data-color="windows"] {
+    --color: #b69afa;
 }
 
 /* Espaciado interior común de los paneles de datos y de las filas de categorías. */
@@ -329,7 +351,7 @@ footer {
 /* Altura de cada categoría y cursor que indica que puede seleccionarse. */
 .categoria {
     cursor: pointer;
-    min-height: clamp(62px, 9.5vh, 108px);
+    min-height: clamp(62px, 8vh, 92px);
 }
 
 /* :has comprueba la casilla interior para distinguir filas habilitadas y desactivadas. */
@@ -364,6 +386,96 @@ footer {
     border-color: var(--acento);
 }
 
+/* La marca distingue la selección completa de la parcial sin depender del color. */
+.form-check-input:checked::after {
+    content: "✓";
+    display: block;
+    text-align: center;
+    font: bold 14px/17px sans-serif;
+    color: white;
+}
+
+/* El botón y la casilla de grupo tienen acciones independientes. */
+#windows button {
+    background: none;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    cursor: inherit;
+}
+
+#windows button::after {
+    content: "";
+    padding: 3px;
+    border: solid var(--color);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Cuatro paneles en el color de la categoría. */
+#windows .icono::before {
+    content: "";
+    display: block;
+    aspect-ratio: 1;
+    background: conic-gradient(var(--color) 0 0) 0 0 / 46% 46% space;
+}
+
+.form-check-input:indeterminate {
+    background: linear-gradient(white 0 0) center / 60% 2px no-repeat #ce5361;
+}
+
+/* El desplegable flota sobre las filas sin cambiar el tamaño de la página. */
+#residuos {
+    width: min(680px, 94vw);
+    max-height: 84dvh;
+    margin: auto;
+    padding: 0;
+    background: var(--panel);
+    color: var(--texto);
+    border: 1px solid #554b60;
+    border-radius: 9px;
+    font-size: .88rem;
+}
+
+#residuos[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+#residuos header, #residuos footer, .opciones label {
+    padding: 12px 20px;
+}
+
+.opciones {
+    overflow-y: auto;
+}
+
+.opciones label:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--linea);
+    cursor: pointer;
+}
+
+.opciones small {
+    display: block;
+    margin-top: 3px;
+    color: var(--suave);
+}
+
+.opciones label:has(:disabled) {
+    cursor: default;
+    color: var(--suave);
+}
+
+.opciones label:has(:enabled):hover {
+    background: #2b2737;
+}
+
 /* Ventana de resultado, limitada al 90 % del ancho cuando la pantalla es estrecha. */
 dialog {
     width: min(400px, 90vw);
@@ -381,7 +493,7 @@ dialog::backdrop {
 }
 
 /* Mantiene un ancho cómodo para el botón Cerrar. */
-dialog button {
+#informe button {
     min-width: 110px;
 }
 
@@ -420,6 +532,19 @@ dialog button {
     }
 }
 
+/* Deja espacio para el botón de limpieza cuando las cuatro filas ocupan más altura. */
+@media (800px < height <= 930px) {
+    .capacidad,
+    .bloque,
+    .categoria {
+        padding-block: 1.5vh;
+    }
+
+    .categoria {
+        min-height: 0;
+    }
+}
+
 /* Reduce espacios y tipografía cuando falta altura o anchura. */
 @media (max-height: 800px),
 (max-width: 960px) {
@@ -432,11 +557,16 @@ dialog button {
     .capacidad,
     .bloque,
     .categoria {
-        padding-block: 1.4vh;
+        padding-block: 1vh;
     }
 
     .categoria {
-        min-height: 8vh;
+        min-height: 7.5vh;
+    }
+
+    .categoria .icono {
+        width: 34px;
+        padding: 7px;
     }
 
     .btn {
@@ -471,7 +601,7 @@ dialog button {
 
 /* Versión más compacta para ventanas especialmente pequeñas o bajas. */
 @media (max-width: 575px),
-(max-height: 600px) {
+(max-height: 660px) {
     :root {
         --margen: 12px;
     }
@@ -483,16 +613,17 @@ dialog button {
     main.container-fluid {
         gap: 6px;
         padding-block: 6px;
+        grid-template-rows: minmax(120px, 1fr) auto auto;
     }
 
     .capacidad,
     .bloque,
     .categoria {
-        padding-block: 6px;
+        padding-block: 5px;
     }
 
     .categoria .icono {
-        width: 32px;
+        width: 30px;
         padding: 6px;
     }
 
@@ -511,6 +642,19 @@ dialog button {
     }
 }
 
+/* En ventanas bajas, la navegación superior comparte el espacio con las categorías. */
+@media (max-width: 767px) and (max-height: 660px) {
+    .categoria {
+        min-height: 0;
+        padding-block: 3px;
+    }
+
+    .categoria .icono {
+        width: 24px;
+        padding: 4px;
+    }
+}
+
 /* En el ancho mínimo, oculta iconos secundarios y permite repartir las acciones en varias líneas. */
 @media (max-width: 575px) {
     #leyenda strong {
@@ -518,7 +662,7 @@ dialog button {
         margin-left: 5px;
     }
 
-    .categoria img {
+    .categoria .icono {
         display: none;
     }
 

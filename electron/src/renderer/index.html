@@ -59,11 +59,13 @@
                             <span class="progress-bar" data-color="cache" hidden></span>
                             <span class="progress-bar" data-color="temporal" hidden></span>
                             <span class="progress-bar" data-color="papelera" hidden></span>
+                            <span class="progress-bar" data-color="windows" hidden></span>
                         </div>
                         <ul id="leyenda" class="row g-0 list-unstyled mb-0">
                             <li class="col" data-color="cache">Caché<strong>—</strong></li>
                             <li class="col" data-color="temporal">Temporales<strong>—</strong></li>
                             <li class="col" data-color="papelera">Papelera<strong>—</strong></li>
+                            <li class="col" data-color="windows">Windows<strong>—</strong></li>
                         </ul>
                     </section>
 
@@ -96,6 +98,54 @@
                             <span class="col-5 col-sm-4 text-end peso">—</span>
                             <input class="form-check-input mt-0 ms-3 ms-md-4" type="checkbox" disabled>
                         </label>
+
+                        <!-- El botón abre el detalle. La casilla permite marcar el grupo sin abrirlo. -->
+                        <div id="windows" class="categoria row g-0 align-items-center" data-color="windows">
+                            <button class="col hstack gap-3 fw-semibold" commandfor="residuos" command="show-modal" disabled>
+                                <span class="icono" aria-hidden="true"></span>Residuos de Windows
+                            </button>
+                            <span class="col-5 col-sm-4 text-end peso">—</span>
+                            <input class="form-check-input mt-0 ms-3 ms-md-4" type="checkbox" disabled
+                                aria-label="Seleccionar todos los residuos de Windows">
+                        </div>
+
+                        <!-- Solo el botón Aceptar cierra el diálogo y devuelve el control a la pantalla principal. -->
+                        <dialog id="residuos" closedby="none" aria-labelledby="tituloResiduos">
+                            <header class="hstack justify-content-between gap-2">
+                                <h2 id="tituloResiduos">Residuos de Windows</h2>
+                                <button id="todoWindows" class="btn secundaria">Seleccionar todo</button>
+                            </header>
+                            <div class="opciones">
+                                <label id="actualizaciones">
+                                    <span><b>Actualizaciones antiguas</b><small>Puede impedir desinstalar actualizaciones reemplazadas.</small></span>
+                                    <span class="peso">—</span><input type="checkbox" class="form-check-input" disabled>
+                                </label>
+                                <label id="controladores">
+                                    <span><b>Paquetes de controladores antiguos</b><small>Puede impedir volver a un controlador anterior.</small></span>
+                                    <span class="peso">—</span><input type="checkbox" class="form-check-input" disabled>
+                                </label>
+                                <label id="anteriores">
+                                    <span><b>Instalaciones anteriores de Windows</b><small>Se pierde la opción de volver atrás. Revisa antes tus archivos en Windows.old.</small></span>
+                                    <span class="peso">—</span><input type="checkbox" class="form-check-input" disabled>
+                                </label>
+                                <label id="instalacion">
+                                    <span><b>Archivos de instalación ESD</b><small>Restablecer el equipo podría requerir una descarga o un medio externo.</small></span>
+                                    <span class="peso">—</span><input type="checkbox" class="form-check-input" disabled>
+                                </label>
+                                <label id="demostracion">
+                                    <span><b>Contenido de demostración</b><small>Recursos del modo de exposición en tiendas.</small></span>
+                                    <span class="peso">—</span><input type="checkbox" class="form-check-input" disabled>
+                                </label>
+                                <label id="fragmentos">
+                                    <span><b>Fragmentos de comprobaciones de disco</b><small>Pueden contener datos recuperables de archivos dañados.</small></span>
+                                    <span class="peso">—</span><input type="checkbox" class="form-check-input" disabled>
+                                </label>
+                            </div>
+                            <footer class="hstack justify-content-between gap-2">
+                                <span id="subtotal" aria-live="polite"></span>
+                                <button class="btn accion" commandfor="residuos" command="close" autofocus>Aceptar</button>
+                            </footer>
+                        </dialog>
 
                         <footer class="hstack justify-content-between bloque gap-2">
                             <span id="seleccion" aria-live="polite">0 GB seleccionados</span>
